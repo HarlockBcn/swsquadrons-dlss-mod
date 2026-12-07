@@ -47,6 +47,12 @@ Write-Host "Built: $addon" -ForegroundColor Green
 if ($Deploy) {
     if (Get-Process starwarssquadrons* -ErrorAction SilentlyContinue) { throw 'The game is running; close it before deploying.' }
     Copy-Item $addon $GamePath -Force
+    # Runtime dependencies: ReShade (add-on build) as the dxgi.dll proxy, and the DLSS runtime shipped with Luma
+    $reshade = Get-ChildItem (Join-Path $root 'Redist') -Recurse -Filter 'ReShade64.dll' -ErrorAction SilentlyContinue |
+        Sort-Object FullName -Descending | Select-Object -First 1
+    if ($reshade) { Copy-Item $reshade.FullName (Join-Path $GamePath 'dxgi.dll') -Force }
+    elseif (-not (Test-Path (Join-Path $GamePath 'dxgi.dll'))) { Write-Warning 'ReShade (Redist\reshade-*\ReShade64.dll) not found and no dxgi.dll in the game folder.' }
+    Copy-Item (Join-Path $luma 'Source\External\NGX\bin\rel\nvngx_dlss.dll') $GamePath -Force
     if ($Configuration -notlike 'Development-*') {
         # Test/Publishing builds load shaders from "<game>\Luma\<GameName>"
         $shaderDst = Join-Path $GamePath 'Luma\Star Wars Squadrons'
