@@ -6,8 +6,8 @@
         Loaded="Window_Loaded">
     <DockPanel>
         <!-- Header: banner.png when embedded, otherwise a drawn placeholder -->
-        <Grid DockPanel.Dock="Top" Height="170" ClipToBounds="True">
-            <Rectangle>
+        <Grid DockPanel.Dock="Top" x:Name="Header" Height="170" ClipToBounds="True" Background="White">
+            <Rectangle x:Name="HeaderSky">
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                         <GradientStop Color="#050812" Offset="0"/>
@@ -18,7 +18,7 @@
             </Rectangle>
             <Canvas x:Name="StarField" IsHitTestVisible="False"/>
             <Image x:Name="BannerImage" Stretch="UniformToFill" Visibility="Collapsed"/>
-            <Rectangle Height="70" VerticalAlignment="Bottom">
+            <Rectangle x:Name="HeaderScrim" Height="70" VerticalAlignment="Bottom">
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                         <GradientStop Color="#00050812" Offset="0"/>
@@ -27,7 +27,7 @@
                 </Rectangle.Fill>
             </Rectangle>
             <StackPanel x:Name="HeaderText" VerticalAlignment="Bottom" Margin="24,0,24,14">
-                <TextBlock Text="STAR WARS: SQUADRONS — DLSS MOD" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                <TextBlock x:Name="HeaderTitle" Text="STAR WARS: SQUADRONS — DLSS MOD" FontSize="26" FontWeight="Bold" Foreground="White"/>
                 <TextBlock x:Name="HeaderSubtitle" Text="Created by Harlock" Foreground="#8FD3FF" FontSize="13" Margin="0,2,0,0"/>
             </StackPanel>
         </Grid>
