@@ -13,6 +13,7 @@ Luma uses the section **`[Luma]`** for its core settings. The configurator must 
 | Key | Type | Values | Status |
 |---|---|---|---|
 | `SWS_Sharpness` | float | 0.0 - 1.0, default 0.5 (RCAS after DLSS, 0 = off) | implemented |
+| `SWS_LodBias` | float | -2.0 - 0.0, default -1.0 (texture mip LOD bias while DLSS runs, added to log2(render/output)) | implemented |
 | `SWS_AutoExposure` | int | 0 / 1, default 1 | implemented |
 | `SWS_MVFlipX` / `SWS_MVFlipY` | int | 0 / 1, defaults 1 / 1 (calibration, advanced) | implemented |
 | `SWS_JitterFlipX` / `SWS_JitterFlipY` | int | 0 / 1, defaults 0 / 1 (calibration, advanced) | implemented |
