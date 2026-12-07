@@ -1,23 +1,554 @@
-﻿using System.Text;
+﻿using System.Diagnostics;
+using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using SWSquadronsDLSS.Core;
 
 namespace SWSquadronsDLSS;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
-    public MainWindow()
-    {
-        InitializeComponent();
-    }
+   public const string ReinstallArgument = "--reinstall";
+   private const string ReShadeIniName = "ReShade.ini";
+
+   private readonly AppConfig _config = AppConfig.Load();
+   private ModSettings _settings = new();
+   private ReleaseInfo? _release;
+   private bool _loading;
+   private bool _busy;
+   private readonly DispatcherTimer _gameWatch = new() { Interval = TimeSpan.FromSeconds(2) };
+
+   private static readonly (string Name, string Hint)[] Modes =
+   {
+      ("DLAA — 100% render scale", "Native resolution with DLSS anti-aliasing: the best image quality."),
+      ("Quality — 66.7%", "Renders at 2/3 of the resolution: a large performance gain with little quality loss."),
+      ("Balanced — 58%", "A balance between image quality and performance."),
+      ("Performance — 50%", "Renders at half the resolution per axis. Recommended for 4K."),
+      ("Ultra Performance — 33%", "Renders at 1/3 of the resolution per axis. For 8K or very weak GPUs."),
+      ("Custom", "Choose the render scale yourself (33–100%)."),
+      ("Off — game's own TAA", "The mod stays installed but DLSS is disabled: the game uses its own anti-aliasing."),
+   };
+
+   public MainWindow()
+   {
+      InitializeComponent();
+      foreach (var mode in Modes)
+         ModeCombo.Items.Add(mode.Name);
+      foreach (var preset in ModSettings.Presets)
+         PresetCombo.Items.Add(preset.Name);
+      _gameWatch.Tick += (_, _) => UpdateGameRunning();
+   }
+
+   private string Version => Updater.CurrentVersion.ToString(3);
+   private string GameFolder => GameFolderBox.Text.Trim();
+   private bool HasGame => GameLocator.IsGameFolder(GameFolder);
+   private string ReShadeIniPath => System.IO.Path.Combine(GameFolder, ReShadeIniName);
+   private Installer CreateInstaller() => new(Installer.DefaultModFilesFolder, GameFolder);
+
+   // ------------------------------------------------------------------ startup
+
+   private async void Window_Loaded(object sender, RoutedEventArgs e)
+   {
+      LoadBanner();
+      DrawStars();
+      StarField.SizeChanged += (_, _) => DrawStars();
+      HeaderSubtitle.Text = $"Created by Harlock  ·  v{Version}";
+      CurrentVersionText.Text = $"Installed configurator: v{Version}";
+      AboutVersion.Text = $"Version {Version}  ·  Created by Harlock";
+      CheckOnStartupCheck.IsChecked = _config.CheckUpdatesOnStartup;
+
+      var folder = GameLocator.IsGameFolder(_config.GameFolder) ? _config.GameFolder : GameLocator.Find();
+      SetGameFolder(folder ?? "", save: folder != null && folder != _config.GameFolder);
+      _gameWatch.Start();
+
+      if (Environment.GetCommandLineArgs().Contains(ReinstallArgument, StringComparer.OrdinalIgnoreCase))
+         ReinstallAfterUpdate();
+
+      if (_config.CheckUpdatesOnStartup)
+         await CheckForUpdatesAsync(silent: true);
+   }
+
+   private void LoadBanner()
+   {
+      try
+      {
+         var image = new BitmapImage(new Uri("pack://application:,,,/Assets/banner.png", UriKind.Absolute));
+         BannerImage.Source = image;
+         BannerImage.Visibility = Visibility.Visible;
+      }
+      catch (IOException)
+      {
+         // No banner embedded: the drawn placeholder stays
+      }
+   }
+
+   private void DrawStars()
+   {
+      StarField.Children.Clear();
+      if (BannerImage.Visibility == Visibility.Visible || StarField.ActualWidth <= 0)
+         return;
+      var random = new Random(1977);
+      for (int i = 0; i < 160; i++)
+      {
+         double size = random.NextDouble() < 0.9 ? 1.0 + random.NextDouble() : 2.0 + random.NextDouble();
+         var star = new Ellipse
+         {
+            Width = size,
+            Height = size,
+            Fill = new SolidColorBrush(Color.FromArgb((byte)random.Next(90, 255), 220, 235, 255)),
+         };
+         Canvas.SetLeft(star, random.NextDouble() * StarField.ActualWidth);
+         Canvas.SetTop(star, random.NextDouble() * StarField.ActualHeight);
+         StarField.Children.Add(star);
+      }
+   }
+
+   private void SetStatus(string text) => StatusBar.Text = text;
+
+   private static void ShowError(string message) => MessageBox.Show(message, "Star Wars Squadrons DLSS Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+   // ------------------------------------------------------------------ game folder & status
+
+   private void SetGameFolder(string folder, bool save)
+   {
+      GameFolderBox.Text = folder;
+      if (save && GameLocator.IsGameFolder(folder))
+      {
+         _config.GameFolder = folder;
+         _config.Save();
+      }
+      RefreshStatus();
+      LoadSettings();
+   }
+
+   private void Detect_Click(object sender, RoutedEventArgs e)
+   {
+      var folder = GameLocator.Find();
+      if (folder == null)
+      {
+         ShowError("The game was not found automatically. Use Browse… to select the folder that contains starwarssquadrons.exe.");
+         return;
+      }
+      SetGameFolder(folder, save: true);
+   }
+
+   private void Browse_Click(object sender, RoutedEventArgs e)
+   {
+      var dialog = new OpenFolderDialog { Title = "Select the STAR WARS Squadrons folder (with starwarssquadrons.exe)" };
+      if (HasGame)
+         dialog.InitialDirectory = GameFolder;
+      if (dialog.ShowDialog(this) == true)
+      {
+         if (!GameLocator.IsGameFolder(dialog.FolderName))
+         {
+            ShowError("starwarssquadrons.exe was not found in that folder.");
+            return;
+         }
+         SetGameFolder(dialog.FolderName, save: true);
+      }
+   }
+
+   private void GameFolderBox_LostFocus(object sender, RoutedEventArgs e)
+   {
+      if (GameFolder != (_config.GameFolder ?? ""))
+         SetGameFolder(GameFolder, save: true);
+   }
+
+   private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshStatus();
+
+   private static void SetLine(TextBlock block, string text, string brush)
+   {
+      block.Text = text;
+      block.Foreground = (Brush)Application.Current.FindResource(brush);
+   }
+
+   private void RefreshStatus()
+   {
+      bool hasGame = HasGame;
+      GameFolderHint.Text = hasGame ? "Game found." : string.IsNullOrEmpty(GameFolder)
+         ? "The game was not found. Use Detect or Browse… to select the folder that contains starwarssquadrons.exe."
+         : "starwarssquadrons.exe is not in this folder.";
+      GameFolderHint.Foreground = (Brush)FindResource(hasGame ? "Good" : "Warn");
+
+      var installer = CreateInstaller();
+      if (!hasGame)
+         SetLine(StatusMod, "—", "Muted");
+      else if (installer.IsInstalled)
+      {
+         var installed = installer.InstalledVersion;
+         bool outdated = installed != null && Updater.ParseVersion(installed) is { } v && v < Updater.CurrentVersion;
+         SetLine(StatusMod, installed == null ? "Installed" : outdated ? $"Installed v{installed} — v{Version} available, press Update" : $"Installed v{installed}",
+            outdated ? "Warn" : "Good");
+      }
+      else
+         SetLine(StatusMod, "Not installed", "Warn");
+
+      var dlss = hasGame ? SystemInfo.GetFileVersion(System.IO.Path.Combine(GameFolder, "nvngx_dlss.dll")) : null;
+      SetLine(StatusDlss, dlss != null ? $"nvngx_dlss.dll {dlss}" : "Not installed", dlss != null ? "Good" : "Muted");
+
+      var rtx = SystemInfo.GetRtxGpu();
+      SetLine(StatusGpu, rtx ?? $"No NVIDIA RTX GPU found ({string.Join(", ", SystemInfo.GetGpus())}): DLSS needs an RTX 20 series or newer.",
+         rtx != null ? "Good" : "Bad");
+
+      if (hasGame)
+      {
+         bool eac = GameLocator.IsEacActive(GameFolder);
+         SetLine(StatusEac, eac ? "Active — the mod can't load while Easy Anti-Cheat is enabled" : "Disabled", eac ? "Bad" : "Good");
+      }
+      else
+         SetLine(StatusEac, "—", "Muted");
+
+      var profile = GameProfile.TryLoad();
+      if (profile == null)
+         SetLine(StatusRenderer, "Game settings not found (start the game once)", "Warn");
+      else
+      {
+         bool dx12 = profile.Get(ModSettings.ProfileDx12) == "1";
+         bool dynamic = profile.Get(ModSettings.ProfileDynamicResolution) == "1";
+         var scale = profile.GetFloat(ModSettings.ProfileResolutionScale) ?? 1f;
+         var text = $"{(dx12 ? "DirectX 12" : "DirectX 11")}, resolution scale {scale * 100:0}%{(dynamic ? ", dynamic resolution ON" : "")}";
+         if (dx12 || dynamic)
+            text += " — saving the settings fixes this";
+         SetLine(StatusRenderer, text, dx12 || dynamic ? "Warn" : "Good");
+      }
+
+      UpdateGameRunning();
+   }
+
+   private void UpdateGameRunning()
+   {
+      bool running = GameLocator.IsGameRunning();
+      SetLine(StatusRunning, running ? "Running — close it to install, uninstall or change the quality mode" : "Not running", running ? "Warn" : "Muted");
+      var installer = CreateInstaller();
+      bool hasGame = HasGame;
+      bool installed = hasGame && installer.IsInstalled;
+      InstallButton.IsEnabled = !_busy && hasGame && !running && installer.HasModFiles;
+      InstallButton.Content = installed ? "Update / Repair" : "Install";
+      UninstallButton.IsEnabled = !_busy && installed && !running;
+      LaunchButton.IsEnabled = !_busy && hasGame && !running;
+      SaveButton.IsEnabled = !_busy && hasGame;
+   }
+
+   // ------------------------------------------------------------------ install
+
+   private void Install_Click(object sender, RoutedEventArgs e)
+   {
+      try
+      {
+         int copied = CreateInstaller().Install(Version);
+         // A fresh install also writes the settings (ReShade.ini keys + the game profile values the mod needs)
+         SaveSettings(showMessage: false);
+         SetStatus($"Installed v{Version} ({copied} files).");
+         MessageBox.Show($"The mod was installed ({copied} files).\n\nStart the game and press Home to open the mod panel.", "Installed",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+      {
+         ShowError($"Install failed: {ex.Message}");
+      }
+      RefreshStatus();
+   }
+
+   private void Uninstall_Click(object sender, RoutedEventArgs e)
+   {
+      if (MessageBox.Show("Remove the mod from the game folder and restore the original files?\n\nYour settings in ReShade.ini and the game's video settings are kept.",
+             "Uninstall", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+         return;
+      try
+      {
+         int removed = CreateInstaller().Uninstall();
+         SetStatus($"Uninstalled ({removed} files removed).");
+         MessageBox.Show("The mod was uninstalled. The game's Resolution Scale is unchanged: set it back to 100% in the game's video options if you lowered it.",
+            "Uninstalled", MessageBoxButton.OK, MessageBoxImage.Information);
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+      {
+         ShowError($"Uninstall failed: {ex.Message}");
+      }
+      RefreshStatus();
+   }
+
+   private void Launch_Click(object sender, RoutedEventArgs e)
+   {
+      try
+      {
+         var target = GameLocator.LaunchTarget(GameFolder);
+         Process.Start(new ProcessStartInfo(target) { WorkingDirectory = GameFolder, UseShellExecute = true });
+         SetStatus("Game launched.");
+      }
+      catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+      {
+         ShowError($"The game could not be started: {ex.Message}");
+      }
+   }
+
+   /// <summary>After a self-update the new configurator copies its new mod files into the game.</summary>
+   private void ReinstallAfterUpdate()
+   {
+      var installer = CreateInstaller();
+      if (!HasGame || !installer.IsInstalled)
+         return;
+      try
+      {
+         installer.Install(Version);
+         SetStatus($"Updated to v{Version}: the mod files in the game were updated too.");
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+      {
+         ShowError($"The configurator was updated to v{Version}, but the mod files in the game could not be updated: {ex.Message}\n\nPress \"Update / Repair\" once the game is closed.");
+      }
+      RefreshStatus();
+   }
+
+   // ------------------------------------------------------------------ settings
+
+   private void LoadSettings()
+   {
+      _settings = HasGame ? ModSettings.Load(IniFile.Load(ReShadeIniPath)) : new ModSettings();
+      ShowSettings();
+   }
+
+   private void ShowSettings()
+   {
+      _loading = true;
+      ModeCombo.SelectedIndex = (int)_settings.Mode;
+      CustomScaleSlider.Value = Math.Round(_settings.CustomRenderScale * 100);
+      SuperSamplingSlider.Maximum = Math.Max(1.0, _settings.MaxSuperSampling);
+      SuperSamplingSlider.Value = _settings.SuperSampling;
+      PresetCombo.SelectedIndex = Math.Max(0, Array.FindIndex(ModSettings.Presets, p => p.Value == _settings.Preset));
+      SharpnessSlider.Value = _settings.Sharpness;
+      LodBiasSlider.Value = _settings.LodBias;
+      AutoExposureCheck.IsChecked = _settings.AutoExposure;
+      _loading = false;
+      UpdateSettingsLabels();
+   }
+
+   private void Settings_Changed(object sender, RoutedEventArgs e)
+   {
+      if (_loading || ModeCombo.SelectedIndex < 0)
+         return;
+      _settings.Mode = (QualityMode)ModeCombo.SelectedIndex;
+      _settings.CustomRenderScale = (float)(CustomScaleSlider.Value / 100.0);
+      _settings.SuperSampling = (float)SuperSamplingSlider.Value;
+      if (PresetCombo.SelectedIndex >= 0)
+         _settings.Preset = ModSettings.Presets[PresetCombo.SelectedIndex].Value;
+      _settings.Sharpness = (float)SharpnessSlider.Value;
+      _settings.LodBias = (float)LodBiasSlider.Value;
+      _settings.AutoExposure = AutoExposureCheck.IsChecked == true;
+      _settings.Clamp();
+
+      // The supersampling range depends on the render scale (DLSS upscales at most 3x)
+      _loading = true;
+      SuperSamplingSlider.Maximum = Math.Max(1.0, _settings.MaxSuperSampling);
+      SuperSamplingSlider.Value = _settings.SuperSampling;
+      _loading = false;
+      UpdateSettingsLabels();
+   }
+
+   /// <summary>The display resolution the game uses: the profile's resolution, otherwise the primary screen.</summary>
+   private (int Width, int Height) DisplayResolution()
+   {
+      var profile = GameProfile.TryLoad();
+      if (profile != null && int.TryParse(profile.Get("GstRender.ResolutionWidth"), out int w) && int.TryParse(profile.Get("GstRender.ResolutionHeight"), out int h) && w > 0 && h > 0)
+         return (w, h);
+      var dpi = VisualTreeHelper.GetDpi(this);
+      return ((int)Math.Round(SystemParameters.PrimaryScreenWidth * dpi.DpiScaleX), (int)Math.Round(SystemParameters.PrimaryScreenHeight * dpi.DpiScaleY));
+   }
+
+   private void UpdateSettingsLabels()
+   {
+      var s = _settings;
+      bool off = s.Mode == QualityMode.Off;
+      bool custom = s.Mode == QualityMode.Custom;
+      CustomScaleSlider.IsEnabled = custom;
+      CustomScaleLabel.Opacity = custom ? 1 : 0.5;
+      CustomScaleValue.Text = $"{s.RenderScale * 100:0.#}%";
+      SuperSamplingSlider.IsEnabled = !off && s.MaxSuperSampling > 1.0f;
+      SuperSamplingValue.Text = s.SuperSampling <= 1.0f ? "Off" : $"{s.SuperSampling.ToString("0.0", CultureInfo.InvariantCulture)}x";
+      SharpnessValue.Text = s.Sharpness.ToString("0.00", CultureInfo.InvariantCulture);
+      LodBiasValue.Text = s.LodBias.ToString("0.0", CultureInfo.InvariantCulture);
+      PresetCombo.IsEnabled = !off;
+      PresetHint.Text = PresetCombo.SelectedIndex >= 0 ? ModSettings.Presets[PresetCombo.SelectedIndex].Description : "";
+      ModeHint.Text = Modes[(int)s.Mode].Hint + (s.MaxSuperSampling <= 1.0f && !off
+         ? "  Supersampling needs a render scale above 33%." : "");
+
+      var (dw, dh) = DisplayResolution();
+      if (off)
+      {
+         ResolutionChain.Text = $"Game TAA at {dw}×{dh}";
+         return;
+      }
+      int rw = (int)Math.Round(dw * s.RenderScale), rh = (int)Math.Round(dh * s.RenderScale);
+      int ow = (int)Math.Round(dw * s.SuperSampling), oh = (int)Math.Round(dh * s.SuperSampling);
+      ResolutionChain.Text = s.SuperSampling > 1.0f
+         ? $"Render {rw}×{rh}  →  DLSS {ow}×{oh}  →  downsampled to {dw}×{dh}"
+         : $"Render {rw}×{rh}  →  DLSS {dw}×{dh}";
+   }
+
+   private void Save_Click(object sender, RoutedEventArgs e) => SaveSettings(showMessage: true);
+
+   private void SaveSettings(bool showMessage)
+   {
+      if (!HasGame)
+      {
+         ShowError("Select the game folder first (Install tab).");
+         return;
+      }
+      try
+      {
+         _settings.Save(IniFile.Load(ReShadeIniPath));
+         string profileNote;
+         if (GameLocator.IsGameRunning())
+            profileNote = "The game is running, so its Resolution Scale was not changed (the game would overwrite it). Close the game and save again to apply the quality mode.";
+         else if (GameProfile.TryLoad() is { } profile)
+         {
+            _settings.ApplyToProfile(profile);
+            profileNote = _settings.Mode == QualityMode.Off ? "Game settings updated." : $"The game's Resolution Scale was set to {_settings.RenderScale * 100:0.#}%.";
+         }
+         else
+            profileNote = "The game's settings file was not found: start the game once, close it and save again.";
+         SetStatus("Settings saved. " + profileNote);
+         if (showMessage)
+            MessageBox.Show("Settings saved.\n\n" + profileNote, "Settings", MessageBoxButton.OK, MessageBoxImage.Information);
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+      {
+         ShowError($"The settings could not be saved: {ex.Message}");
+      }
+      RefreshStatus();
+   }
+
+   private void Reload_Click(object sender, RoutedEventArgs e)
+   {
+      LoadSettings();
+      SetStatus("Settings reloaded from ReShade.ini.");
+   }
+
+   private void Reset_Click(object sender, RoutedEventArgs e)
+   {
+      _settings = new ModSettings();
+      ShowSettings();
+      SetStatus("Defaults restored (not saved yet).");
+   }
+
+   // ------------------------------------------------------------------ updates
+
+   private void CheckOnStartup_Changed(object sender, RoutedEventArgs e)
+   {
+      _config.CheckUpdatesOnStartup = CheckOnStartupCheck.IsChecked == true;
+      _config.Save();
+   }
+
+   private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(silent: false);
+
+   private async Task CheckForUpdatesAsync(bool silent)
+   {
+      CheckUpdatesButton.IsEnabled = false;
+      UpdateStatus.Text = "Checking for updates…";
+      UpdateStatus.Foreground = (Brush)FindResource("Muted");
+      try
+      {
+         _release = await Updater.CheckAsync();
+         if (_release == null)
+         {
+            UpdateStatus.Text = $"You have the latest version (v{Version}).";
+            ShowRelease(null);
+         }
+         else if (silent && _config.SkippedVersion == _release.Version.ToString(3))
+         {
+            UpdateStatus.Text = $"v{_release.Version.ToString(3)} is available (skipped).";
+            ShowRelease(_release);
+         }
+         else
+         {
+            UpdateStatus.Text = $"Version {_release.Version.ToString(3)} is available.";
+            UpdateStatus.Foreground = (Brush)FindResource("Good");
+            ShowRelease(_release);
+            if (silent)
+            {
+               SetStatus($"Update available: v{_release.Version.ToString(3)} (see the Updates tab).");
+               Tabs.SelectedIndex = 2;
+            }
+         }
+      }
+      catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
+      {
+         UpdateStatus.Text = silent ? "Couldn't check for updates (offline?)." : $"Couldn't check for updates: {ex.Message}";
+         UpdateStatus.Foreground = (Brush)FindResource("Warn");
+      }
+      finally
+      {
+         CheckUpdatesButton.IsEnabled = true;
+      }
+   }
+
+   private void ShowRelease(ReleaseInfo? release)
+   {
+      DownloadUpdateButton.Visibility = release != null ? Visibility.Visible : Visibility.Collapsed;
+      SkipUpdateButton.Visibility = release != null ? Visibility.Visible : Visibility.Collapsed;
+      NotesCard.Visibility = release != null && !string.IsNullOrWhiteSpace(release.Notes) ? Visibility.Visible : Visibility.Collapsed;
+      if (release != null)
+      {
+         NotesTitle.Text = $"What's new in {release.Tag}";
+         NotesText.Text = release.Notes.Trim();
+      }
+   }
+
+   private void SkipUpdate_Click(object sender, RoutedEventArgs e)
+   {
+      if (_release == null)
+         return;
+      _config.SkippedVersion = _release.Version.ToString(3);
+      _config.Save();
+      UpdateStatus.Text = $"v{_config.SkippedVersion} will not be offered at startup again (you can still install it from here).";
+      SkipUpdateButton.Visibility = Visibility.Collapsed;
+   }
+
+   private async void DownloadUpdate_Click(object sender, RoutedEventArgs e)
+   {
+      if (_release == null)
+         return;
+      bool reinstall = HasGame && CreateInstaller().IsInstalled;
+      if (reinstall && GameLocator.IsGameRunning())
+      {
+         ShowError("Close the game before updating: the mod files in the game folder are updated too.");
+         return;
+      }
+      _busy = true;
+      UpdateGameRunning();
+      DownloadUpdateButton.IsEnabled = CheckUpdatesButton.IsEnabled = false;
+      UpdateProgress.Value = 0;
+      UpdateProgress.Visibility = Visibility.Visible;
+      UpdateStatus.Text = $"Downloading {_release.ZipName}…";
+      UpdateStatus.Foreground = (Brush)FindResource("Muted");
+      try
+      {
+         var zip = await Updater.DownloadAsync(_release, new Progress<double>(p => UpdateProgress.Value = p));
+         UpdateStatus.Text = "Installing the update…";
+         var exe = await Task.Run(() => Updater.ApplyUpdate(zip));
+         Updater.Restart(exe, reinstall ? ReinstallArgument : null);
+         Application.Current.Shutdown();
+      }
+      catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
+      {
+         UpdateStatus.Text = $"The update failed: {ex.Message}";
+         UpdateStatus.Foreground = (Brush)FindResource("Bad");
+         UpdateProgress.Visibility = Visibility.Collapsed;
+         DownloadUpdateButton.IsEnabled = CheckUpdatesButton.IsEnabled = true;
+         _busy = false;
+         UpdateGameRunning();
+      }
+   }
+
+   private static void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+
+   private void ReleasesPage_Click(object sender, RoutedEventArgs e) => OpenUrl(Updater.ReleasesPage);
+
+   private void ProjectPage_Click(object sender, RoutedEventArgs e) => OpenUrl($"https://github.com/{Updater.Owner}/{Updater.Repository}");
 }

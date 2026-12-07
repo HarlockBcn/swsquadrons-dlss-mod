@@ -1,12 +1,254 @@
 ﻿<Window x:Class="SWSquadronsDLSS.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:SWSquadronsDLSS"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Star Wars Squadrons DLSS Mod" Width="860" Height="760" MinWidth="760" MinHeight="620"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded">
+    <DockPanel>
+        <!-- Header: banner.png when embedded, otherwise a drawn placeholder -->
+        <Grid DockPanel.Dock="Top" Height="170" ClipToBounds="True">
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#050812" Offset="0"/>
+                        <GradientStop Color="#0D1B33" Offset="0.55"/>
+                        <GradientStop Color="#1A3A66" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Canvas x:Name="StarField" IsHitTestVisible="False"/>
+            <Image x:Name="BannerImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+            <Rectangle Height="70" VerticalAlignment="Bottom">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#000B0F17" Offset="0"/>
+                        <GradientStop Color="#E60B0F17" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <StackPanel x:Name="HeaderText" VerticalAlignment="Bottom" Margin="24,0,24,14">
+                <TextBlock Text="STAR WARS: SQUADRONS — DLSS MOD" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                <TextBlock x:Name="HeaderSubtitle" Text="Created by Harlock" Foreground="{StaticResource Accent}" FontSize="13" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Grid>
 
-    </Grid>
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Background="#080C13" BorderBrush="{StaticResource PanelBorder}" BorderThickness="0,1,0,0" Padding="16,6">
+            <TextBlock x:Name="StatusBar" Foreground="{StaticResource Muted}" FontSize="12" Text="Ready."/>
+        </Border>
+
+        <TabControl x:Name="Tabs" Background="Transparent" BorderThickness="0" Margin="16,8,16,0" Padding="0,12,0,0">
+            <!-- ============ INSTALL ============ -->
+            <TabItem Header="Install">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Game folder"/>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Click="Browse_Click"/>
+                                    <Button DockPanel.Dock="Right" Content="Detect" Margin="8,0,0,0" Click="Detect_Click"/>
+                                    <TextBox x:Name="GameFolderBox" VerticalContentAlignment="Center" LostFocus="GameFolderBox_LostFocus"/>
+                                </DockPanel>
+                                <TextBlock x:Name="GameFolderHint" Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Status"/>
+                                <Grid x:Name="StatusGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="Mod" Foreground="{StaticResource Muted}" Margin="0,3"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="StatusMod" Margin="0,3"/>
+                                    <TextBlock Grid.Row="1" Text="DLSS library" Foreground="{StaticResource Muted}" Margin="0,3"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="StatusDlss" Margin="0,3"/>
+                                    <TextBlock Grid.Row="2" Text="Graphics card" Foreground="{StaticResource Muted}" Margin="0,3"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="StatusGpu" Margin="0,3" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Row="3" Text="Easy Anti-Cheat" Foreground="{StaticResource Muted}" Margin="0,3"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="StatusEac" Margin="0,3" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Row="4" Text="Renderer" Foreground="{StaticResource Muted}" Margin="0,3"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="StatusRenderer" Margin="0,3" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Row="5" Text="Game" Foreground="{StaticResource Muted}" Margin="0,3"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="StatusRunning" Margin="0,3"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,12">
+                            <Button x:Name="InstallButton" Style="{StaticResource PrimaryButton}" Content="Install" Click="Install_Click" MinWidth="130"/>
+                            <Button x:Name="UninstallButton" Content="Uninstall" Click="Uninstall_Click" MinWidth="110"/>
+                            <Button x:Name="LaunchButton" Content="Launch game" Click="Launch_Click" MinWidth="120"/>
+                            <Button Content="Refresh" Click="Refresh_Click"/>
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12"
+                                   Text="Install copies ReShade (dxgi.dll), the mod add-on, NVIDIA DLSS and the mod shaders into the game folder. Files that already exist are backed up and restored by Uninstall. In game, press Home to open the mod panel."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ SETTINGS ============ -->
+            <TabItem Header="Settings">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="DLSS quality"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Mode" VerticalAlignment="Center" Margin="0,6"/>
+                                    <ComboBox Grid.Column="1" x:Name="ModeCombo" Margin="0,6" SelectionChanged="Settings_Changed"/>
+
+                                    <TextBlock Grid.Row="1" x:Name="CustomScaleLabel" Text="Render scale" VerticalAlignment="Center" Margin="0,6"/>
+                                    <Slider Grid.Row="1" Grid.Column="1" x:Name="CustomScaleSlider" Minimum="33" Maximum="100" SmallChange="1" LargeChange="5"
+                                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,6" ValueChanged="Settings_Changed"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="2" x:Name="CustomScaleValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
+                                    <TextBlock Grid.Row="2" Text="Supersampling" VerticalAlignment="Center" Margin="0,6"/>
+                                    <Slider Grid.Row="2" Grid.Column="1" x:Name="SuperSamplingSlider" Minimum="1" Maximum="3" SmallChange="0.1" LargeChange="0.5"
+                                            TickFrequency="0.1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,6" ValueChanged="Settings_Changed"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="SuperSamplingValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
+                                    <TextBlock Grid.Row="3" Grid.ColumnSpan="3" x:Name="ResolutionChain" Margin="0,8,0,0" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/>
+                                </Grid>
+                                <TextBlock x:Name="ModeHint" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Image"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="DLSS preset" VerticalAlignment="Center" Margin="0,6"/>
+                                    <ComboBox Grid.Column="1" x:Name="PresetCombo" Margin="0,6" SelectionChanged="Settings_Changed"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="PresetHint" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,0,4"/>
+
+                                    <TextBlock Grid.Row="2" Text="Sharpness" VerticalAlignment="Center" Margin="0,6"/>
+                                    <Slider Grid.Row="2" Grid.Column="1" x:Name="SharpnessSlider" Minimum="0" Maximum="2" SmallChange="0.05" LargeChange="0.25"
+                                            TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,6" ValueChanged="Settings_Changed"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="2" x:Name="SharpnessValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
+                                    <TextBlock Grid.Row="3" Text="Texture LOD bias" VerticalAlignment="Center" Margin="0,6"/>
+                                    <Slider Grid.Row="3" Grid.Column="1" x:Name="LodBiasSlider" Minimum="-2" Maximum="0" SmallChange="0.1" LargeChange="0.5"
+                                            TickFrequency="0.1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,6" ValueChanged="Settings_Changed"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="2" x:Name="LodBiasValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
+                                    <CheckBox Grid.Row="4" Grid.Column="1" x:Name="AutoExposureCheck" Content="DLSS auto exposure" Margin="0,8,0,0"
+                                              Checked="Settings_Changed" Unchecked="Settings_Changed"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                            <Button x:Name="SaveButton" Style="{StaticResource PrimaryButton}" Content="Save settings" Click="Save_Click" MinWidth="130"/>
+                            <Button Content="Reload" Click="Reload_Click"/>
+                            <Button Content="Reset to defaults" Click="Reset_Click"/>
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,12"
+                                   Text="Settings are stored in the game's ReShade.ini. The quality mode also sets the game's Resolution Scale (and turns off DX12 and dynamic resolution), so it must be saved with the game closed. Supersampling, sharpness, preset and LOD bias can also be changed live from the in-game panel (Home key)."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ UPDATES ============ -->
+            <TabItem Header="Updates">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Updates"/>
+                                <TextBlock x:Name="CurrentVersionText" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="CheckOnStartupCheck" Content="Check for updates when the configurator starts" Checked="CheckOnStartup_Changed" Unchecked="CheckOnStartup_Changed"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button x:Name="CheckUpdatesButton" Content="Check for updates" Click="CheckUpdates_Click"/>
+                                    <Button x:Name="DownloadUpdateButton" Style="{StaticResource PrimaryButton}" Content="Download &amp; install" Click="DownloadUpdate_Click" Visibility="Collapsed"/>
+                                    <Button x:Name="SkipUpdateButton" Content="Skip this version" Click="SkipUpdate_Click" Visibility="Collapsed"/>
+                                    <Button Content="Releases page" Click="ReleasesPage_Click"/>
+                                </StackPanel>
+                                <ProgressBar x:Name="UpdateProgress" Height="6" Margin="0,12,0,0" Minimum="0" Maximum="1" Visibility="Collapsed"
+                                             Background="#0E1520" Foreground="{StaticResource Accent}" BorderThickness="0"/>
+                                <TextBlock x:Name="UpdateStatus" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" x:Name="NotesCard" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" x:Name="NotesTitle" Text="What's new"/>
+                                <TextBlock x:Name="NotesText" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ ABOUT ============ -->
+            <TabItem Header="About">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Star Wars Squadrons DLSS Mod"/>
+                                <TextBlock x:Name="AboutVersion" Margin="0,0,0,8"/>
+                                <TextBlock TextWrapping="Wrap" Text="Replaces the game's temporal anti-aliasing with NVIDIA DLSS (DLAA and Super Resolution), with optional supersampling, sharpening and texture LOD bias."/>
+                                <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Warn}"
+                                           Text="The mod is injected through ReShade, so it only works with Easy Anti-Cheat disabled (single player). Do not use it online."/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="In game"/>
+                                <TextBlock TextWrapping="Wrap" Text="Press Home to open the ReShade overlay and go to the Add-ons tab to change the DLSS settings live. Changing the quality mode needs the game's Resolution Scale (Video options) or this configurator."/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Credits"/>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="SemiBold" Text="Harlock"/><Run Text=" — creator of the mod"/></TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><Run FontWeight="SemiBold" Text="Luma Framework"/><Run Text=" — Filoppi (Pumbo) and contributors (MIT with attribution)"/></TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><Run FontWeight="SemiBold" Text="ReShade"/><Run Text=" — crosire"/></TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><Run FontWeight="SemiBold" Text="NVIDIA DLSS"/><Run Text=" — NVIDIA Corporation (DLSS SDK license)"/></TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" FontSize="12" Foreground="{StaticResource Muted}"
+                                           Text="STAR WARS: Squadrons is a trademark of its respective owners. This is an unofficial fan project, not affiliated with EA, Motive, Lucasfilm or NVIDIA."/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="Project page" Click="ProjectPage_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

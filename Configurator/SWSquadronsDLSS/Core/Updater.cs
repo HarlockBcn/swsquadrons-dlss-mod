@@ -195,8 +195,8 @@ public static class Updater
       }
    }
 
-   public static void Restart(string exePath)
+   public static void Restart(string exePath, string? arguments = null)
    {
-      Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true });
+      Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true, Arguments = arguments ?? "" });
    }
 }
