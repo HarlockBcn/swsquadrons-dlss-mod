@@ -83,11 +83,15 @@ public partial class MainWindow : Window
          var image = new BitmapImage(new Uri("pack://application:,,,/Assets/banner.png", UriKind.Absolute));
          BannerImage.Source = image;
          BannerImage.Visibility = Visibility.Visible;
-         // The banner (white background) carries the game logo: no sky, scrim or text title over it
-         Header.Height = 230;
+         // The banner (white background, like the header) is shown whole and centred; it carries the game logo,
+         // so there is no sky, scrim or text title, only a subtitle line under it
+         BannerImage.Stretch = Stretch.Uniform;
+         BannerImage.Margin = new Thickness(0, 4, 0, 24);
+         Header.Height = 196;
          HeaderSky.Visibility = HeaderScrim.Visibility = HeaderTitle.Visibility = Visibility.Collapsed;
-         HeaderText.Margin = new Thickness(34, 0, 24, 30);
-         HeaderSubtitle.FontSize = 15;
+         HeaderText.Margin = new Thickness(0, 0, 0, 4);
+         HeaderText.HorizontalAlignment = HorizontalAlignment.Center;
+         HeaderSubtitle.FontSize = 13;
          HeaderSubtitle.FontWeight = FontWeights.SemiBold;
          HeaderSubtitle.Foreground = (Brush)FindResource("Accent");
       }
