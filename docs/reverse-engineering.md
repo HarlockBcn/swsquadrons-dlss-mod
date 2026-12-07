@@ -51,3 +51,13 @@ Frame order at a reduced render scale (e.g. 67%: 1288x724 -> 1920x1080):
 The mod: DLSS at output res; sprites = (scene right after the post-TAA draws) - (TAA copy), upsampled and added; the tonemap is
 re-issued at output res on that image; the final pass is replaced by `Luma_SWS_FinalComposite.hlsl` (transcription of the 1:1
 permutation, output mode per permutation). Result at 67%: same colors as TAA, ~20-30% more detail.
+
+Supersampling (`SWS_SuperSampling`): DLSS's target = display x factor. The game renders at factor x ratio (its Resolution
+Scale may exceed 100%):
+- render below the target: the upscaling path above with DLSS at the target size; `Luma_SWS_FinalComposite.hlsl`
+  downsamples the target size tonemap to the display (Catmull-Rom stretched by the scale, clamped to the footprint's range).
+  At exactly 100% render scale the game uses the 1:1 final permutation (`852A74B4`, SDR only so far), also replaced.
+- render at/above the target (DLAA + supersampling, or the factor lowered live): DLAA in place, then the game's own tonemap
+  target is downsampled by the same replaced final pass. Unknown final permutations there are left to the game (its own
+  resample), not latched as unsupported.
+- The mip LOD bias uses DLSS's output size (log2(render / DLSS output) + `SWS_LodBias`).
