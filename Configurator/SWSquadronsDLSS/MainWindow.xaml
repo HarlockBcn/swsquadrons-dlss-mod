@@ -120,7 +120,7 @@
                                     <TextBlock Text="Mode" VerticalAlignment="Center" Margin="0,2"/>
                                     <ComboBox Grid.Column="1" x:Name="ModeCombo" Margin="0,2" SelectionChanged="Settings_Changed"/>
 
-                                    <TextBlock Grid.Row="1" x:Name="CustomScaleLabel" Text="Render scale" VerticalAlignment="Center" Margin="0,2"/>
+                                    <TextBlock Grid.Row="1" x:Name="CustomScaleLabel" Text="DLSS render scale" VerticalAlignment="Center" Margin="0,2"/>
                                     <Slider Grid.Row="1" Grid.Column="1" x:Name="CustomScaleSlider" Minimum="33" Maximum="100" SmallChange="1" LargeChange="5"
                                             TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,2" ValueChanged="Settings_Changed"/>
                                     <TextBlock Grid.Row="1" Grid.Column="2" x:Name="CustomScaleValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
@@ -178,7 +178,7 @@
                             <Button Content="Reset to defaults" Click="Reset_Click"/>
                         </StackPanel>
                         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6"
-                                   Text="Settings are stored in the game's ReShade.ini. The quality mode also sets the game's Resolution Scale (and turns off DX12 and dynamic resolution), so it must be saved with the game closed. Supersampling, sharpness, preset and LOD bias can also be changed live from the in-game panel (Home key)."/>
+                                   Text="Settings are stored in the game's ReShade.ini. Supersampling sets the DLSS output size and the quality mode applies to it, so the game's Resolution Scale becomes supersampling × DLSS ratio (it also turns off DX12 and dynamic resolution): save with the game closed. Sharpness, preset and LOD bias can also be changed live from the in-game panel (Home key)."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

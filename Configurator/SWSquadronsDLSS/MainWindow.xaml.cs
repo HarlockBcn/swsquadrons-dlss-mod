@@ -31,7 +31,7 @@ public partial class MainWindow : Window
       ("Balanced — 58%", "A balance between image quality and performance."),
       ("Performance — 50%", "Renders at half the resolution per axis. Recommended for 4K."),
       ("Ultra Performance — 33%", "Renders at 1/3 of the resolution per axis. For 8K or very weak GPUs."),
-      ("Custom", "Choose the render scale yourself (33–100%)."),
+      ("Custom", "Choose the DLSS render scale yourself (33–100% of the DLSS output)."),
       ("Off — game's own TAA", "The mod stays installed but DLSS is disabled: the game uses its own anti-aliasing."),
    };
 
@@ -381,15 +381,15 @@ public partial class MainWindow : Window
       bool custom = s.Mode == QualityMode.Custom;
       CustomScaleSlider.IsEnabled = custom;
       CustomScaleLabel.Opacity = custom ? 1 : 0.5;
-      CustomScaleValue.Text = $"{s.RenderScale * 100:0.#}%";
-      SuperSamplingSlider.IsEnabled = !off && s.MaxSuperSampling > 1.0f;
+      CustomScaleValue.Text = $"{s.DlssRatio * 100:0.#}%";
+      SuperSamplingSlider.IsEnabled = !off;
       SuperSamplingValue.Text = s.SuperSampling <= 1.0f ? "Off" : $"{s.SuperSampling.ToString("0.0", CultureInfo.InvariantCulture)}x";
       SharpnessValue.Text = s.Sharpness.ToString("0.00", CultureInfo.InvariantCulture);
       LodBiasValue.Text = s.LodBias.ToString("0.0", CultureInfo.InvariantCulture);
       PresetCombo.IsEnabled = !off;
       PresetHint.Text = PresetCombo.SelectedIndex >= 0 ? ModSettings.Presets[PresetCombo.SelectedIndex].Description : "";
-      ModeHint.Text = Modes[(int)s.Mode].Hint + (s.MaxSuperSampling <= 1.0f && !off
-         ? "  Supersampling needs a render scale above 33%." : "");
+      ModeHint.Text = Modes[(int)s.Mode].Hint + (s.SuperSampling > 1.0f && !off
+         ? $"  With supersampling the game renders at {s.GameResolutionScale * 100:0.#}% of the display resolution." : "");
 
       var (dw, dh) = DisplayResolution();
       if (off)
@@ -397,7 +397,7 @@ public partial class MainWindow : Window
          ResolutionChain.Text = $"Game TAA at {dw}×{dh}";
          return;
       }
-      int rw = (int)Math.Round(dw * s.RenderScale), rh = (int)Math.Round(dh * s.RenderScale);
+      int rw = (int)Math.Round(dw * s.GameResolutionScale), rh = (int)Math.Round(dh * s.GameResolutionScale);
       int ow = (int)Math.Round(dw * s.SuperSampling), oh = (int)Math.Round(dh * s.SuperSampling);
       ResolutionChain.Text = s.SuperSampling > 1.0f
          ? $"Render {rw}×{rh}  →  DLSS {ow}×{oh}  →  downsampled to {dw}×{dh}"
@@ -422,7 +422,7 @@ public partial class MainWindow : Window
          else if (GameProfile.TryLoad() is { } profile)
          {
             _settings.ApplyToProfile(profile);
-            profileNote = _settings.Mode == QualityMode.Off ? "Game settings updated." : $"The game's Resolution Scale was set to {_settings.RenderScale * 100:0.#}%.";
+            profileNote = _settings.Mode == QualityMode.Off ? "Game settings updated." : $"The game's Resolution Scale was set to {_settings.GameResolutionScale * 100:0.#}%.";
          }
          else
             profileNote = "The game's settings file was not found: start the game once, close it and save again.";

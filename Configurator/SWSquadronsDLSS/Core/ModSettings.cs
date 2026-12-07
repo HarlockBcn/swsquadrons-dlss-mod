@@ -22,7 +22,7 @@ public sealed record DlssPreset(string Name, int Value, string Description);
 public sealed class ModSettings
 {
    public const string Section = "Luma";
-   public const float MaxDlssScale = 3.0f; // DLSS upscales at most 3x per axis
+   public const float MaxSuperSamplingFactor = 3.0f;
 
    // Core (Luma Framework)
    public const string KeySrUserType = "SRUserType";
@@ -69,10 +69,16 @@ public sealed class ModSettings
       _ => 1.0f,
    };
 
-   public float RenderScale => RenderScaleFor(Mode, CustomRenderScale);
+   /// <summary>DLSS input/output ratio of the quality mode (render size relative to the DLSS output).</summary>
+   public float DlssRatio => RenderScaleFor(Mode, CustomRenderScale);
 
-   /// <summary>The largest supersampling factor DLSS can reach from this render scale.</summary>
-   public float MaxSuperSampling => MathF.Floor(MathF.Min(3.0f, MaxDlssScale * RenderScale) * 10f + 0.001f) / 10f;
+   /// <summary>
+   /// The game's render scale (relative to the display): the DLSS output is display x supersampling and the quality mode
+   /// applies to it, so render = display x supersampling x ratio. Above 1.0 with supersampling.
+   /// </summary>
+   public float GameResolutionScale => (Mode == QualityMode.Off ? 1.0f : SuperSampling) * DlssRatio;
+
+   public float MaxSuperSampling => MaxSuperSamplingFactor;
 
    public void Clamp()
    {
@@ -122,13 +128,13 @@ public sealed class ModSettings
       ini.Save();
    }
 
-   /// <summary>The game profile values the mod needs, plus the render scale of the quality mode (unless Off).</summary>
+   /// <summary>The game profile values the mod needs, plus the render scale (supersampling x DLSS ratio, unless Off).</summary>
    public void ApplyToProfile(GameProfile profile)
    {
       profile.Set(ProfileDx12, "0");
       profile.Set(ProfileDynamicResolution, "0");
       if (Mode != QualityMode.Off)
-         profile.SetFloat(ProfileResolutionScale, RenderScale);
+         profile.SetFloat(ProfileResolutionScale, GameResolutionScale);
       profile.Save();
    }
 }

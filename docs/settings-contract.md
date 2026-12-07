@@ -4,10 +4,13 @@ All mod settings live in the game's `ReShade.ini` (next to `starwarssquadrons.ex
 The configurator must read and write exactly these keys, and must not touch other keys or sections.
 
 ## Quality modes
-A quality mode = the game's **render scale** (internal resolution, `GstRender.ResolutionScale` in the game profile) +
-the mod's **supersampling factor** (DLSS output = display resolution x factor, downsampled back to the display).
+The mod's **supersampling factor** sets the DLSS output size (display resolution x factor, downsampled back to the
+display afterwards). The **quality mode** is the DLSS ratio applied to that output, as in any DLSS game. The game renders at
+`output x ratio`, so the game's render scale (`GstRender.ResolutionScale` in the game profile, which may exceed 1.0) is
+**supersampling x DLSS ratio**. Example at 1080p, Quality + 1.5x: DLSS output 2880x1620, game render scale
+1.5 x 0.667 = 1.0 (1920x1080).
 
-| Mode (`SWS_QualityMode`) | Game render scale | Notes |
+| Mode (`SWS_QualityMode`) | DLSS ratio | Notes |
 |---|---|---|
 | 0 = DLAA | 1.000 | |
 | 1 = Quality | 0.667 | |
@@ -17,9 +20,10 @@ the mod's **supersampling factor** (DLSS output = display resolution x factor, d
 | 5 = Custom | `SWS_CustomRenderScale` | |
 | 6 = Off (native TAA) | unchanged | `SRUserType = 0` |
 
-Constraint: DLSS upscales at most 3x per axis, so `SWS_SuperSampling / render scale <= 3.0`.
-The render scale is applied at game start (profile) or live from the game's own video menu; the add-on detects the mode
-from the actual render size, so the menu value always wins. The supersampling factor applies live.
+The ratios are at least 0.333, so DLSS never upscales more than 3x per axis. The render scale is applied at game start
+(profile) or from the game's own video menu; the add-on takes the render size it actually gets and outputs at
+display x `SWS_SuperSampling`, so changing only the supersampling factor live (in-game panel) changes the effective
+DLSS ratio, not the render cost. Not verified yet: the highest `ResolutionScale` the game accepts.
 
 ## Core keys (Luma Framework)
 | Key | Type | Values |
@@ -31,7 +35,7 @@ from the actual render size, so the menu value always wins. The supersampling fa
 | Key | Type | Values | Status |
 |---|---|---|---|
 | `SWS_QualityMode` | int | see above, default 0 | configurator only (the add-on reads the real render size) |
-| `SWS_CustomRenderScale` | float | 0.33 - 1.0, default 1.0 | configurator only |
+| `SWS_CustomRenderScale` | float | 0.33 - 1.0, default 1.0 (DLSS ratio of the Custom mode) | configurator only |
 | `SWS_SuperSampling` | float | 1.0 - 3.0 in 0.1 steps, default 1.0 | add-on (live) + configurator |
 | `SWS_Sharpness` | float | 0.0 - 2.0, default 1.0 (RCAS after DLSS, 0 = off) | implemented |
 | `SWS_LodBias` | float | -2.0 - 0.0, default -1.0 (texture mip LOD bias while DLSS runs, added to log2(render/output)) | implemented |
@@ -46,4 +50,4 @@ Edit it byte-preserving (read/write with Latin-1 / code page 28591), only while 
 (the game rewrites it on exit), and keep a backup. Values the mod writes:
 - `GstRender.EnableDx12 0` (the mod is DX11 only)
 - `GstRender.EnableDynamicResolution 0` (not exposed in the PC options menu; dynamic resolution makes the TAA run below the output size)
-- `GstRender.ResolutionScale <scale>` for the selected quality mode (6 decimals, e.g. `0.667000`)
+- `GstRender.ResolutionScale <supersampling x DLSS ratio>` (6 decimals, e.g. `0.667000`; above 1.0 with supersampling)
