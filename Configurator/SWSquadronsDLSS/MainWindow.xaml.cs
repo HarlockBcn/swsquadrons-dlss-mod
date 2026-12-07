@@ -81,13 +81,13 @@ public partial class MainWindow : Window
       try
       {
          var image = new BitmapImage(new Uri("pack://application:,,,/Assets/banner.png", UriKind.Absolute));
-         BannerImage.Source = image;
+         BannerImage.Source = TrimWhiteMargins(image);
          BannerImage.Visibility = Visibility.Visible;
          // The banner (white background, like the header) is shown whole and centred; it carries the game logo,
          // so there is no sky, scrim or text title, only a subtitle line under it
          BannerImage.Stretch = Stretch.Uniform;
-         BannerImage.Margin = new Thickness(0, 4, 0, 24);
-         Header.Height = 196;
+         BannerImage.Margin = new Thickness(0, 8, 0, 26);
+         Header.Height = 118;
          HeaderSky.Visibility = HeaderScrim.Visibility = HeaderTitle.Visibility = Visibility.Collapsed;
          HeaderText.Margin = new Thickness(0, 0, 0, 4);
          HeaderText.HorizontalAlignment = HorizontalAlignment.Center;
@@ -99,6 +99,36 @@ public partial class MainWindow : Window
       {
          // No banner embedded: the drawn placeholder stays
       }
+   }
+
+   /// <summary>Crops the white/transparent border around the banner's artwork so it can be shown at a small height.</summary>
+   private static BitmapSource TrimWhiteMargins(BitmapSource source)
+   {
+      var bgra = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+      int w = bgra.PixelWidth, h = bgra.PixelHeight, stride = w * 4;
+      var pixels = new byte[stride * h];
+      bgra.CopyPixels(pixels, stride, 0);
+      int minX = w, minY = h, maxX = -1, maxY = -1;
+      for (int y = 0; y < h; y++)
+      {
+         for (int x = 0; x < w; x++)
+         {
+            int i = y * stride + x * 4;
+            bool content = pixels[i + 3] > 16 && (pixels[i] < 235 || pixels[i + 1] < 235 || pixels[i + 2] < 235);
+            if (!content)
+               continue;
+            minX = Math.Min(minX, x); maxX = Math.Max(maxX, x);
+            minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
+         }
+      }
+      if (maxX < 0)
+         return source;
+      int pad = Math.Max(2, (maxY - minY) / 20);
+      minX = Math.Max(0, minX - pad); minY = Math.Max(0, minY - pad);
+      maxX = Math.Min(w - 1, maxX + pad); maxY = Math.Min(h - 1, maxY + pad);
+      var cropped = new CroppedBitmap(bgra, new Int32Rect(minX, minY, maxX - minX + 1, maxY - minY + 1));
+      cropped.Freeze();
+      return cropped;
    }
 
    private void DrawStars()
