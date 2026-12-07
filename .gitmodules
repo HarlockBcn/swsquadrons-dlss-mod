@@ -1,0 +1,4 @@
+[submodule "Luma-Framework"]
+	path = Luma-Framework
+	url = https://github.com/HarlockBcn/Luma-Framework.git
+	branch = swsquadrons

@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+Binaries/
+Configurator/**/bin/
+Configurator/**/obj/
+dist/
+*.zip
+*.sha256
+.vs/
+*.user
+
+# Third-party redistributables are downloaded at build time
+Redist/
+
+# Local test data
+*.log
