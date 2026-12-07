@@ -9,15 +9,17 @@ Luma uses the section **`[Luma]`** for its core settings. The configurator must 
 | `SRUserType` | int | 0 = None (native TAA), 1 = Auto, 2 = DLSS, 3 = FSR 3, 4 = FSR 4, 5 = XeSS |
 | `DLSSRenderPreset` | int | 0 = Default, 5 = E, 6 = F, 10 = J, 11 = K, 12 = L, 13 = M |
 
-## Mod keys (Star Wars Squadrons module) - provisional, finalized in stage 3-4
-| Key | Type | Values |
-|---|---|---|
-| `SWS_QualityMode` | int | 0 = DLAA, 1 = Quality, 2 = Balanced, 3 = Performance, 4 = Ultra Performance, 5 = Custom |
-| `SWS_CustomRenderScale` | float | 0.33 - 1.0 |
-| `SWS_Sharpness` | float | 0.0 - 1.0 (RCAS after DLSS) |
-| `SWS_DisableGameTaaSharpening` | int | 0 / 1 |
-| `SWS_AutoExposure` | int | 0 / 1 |
-| `SWS_DebugOverlay` | int | 0 / 1 |
+## Mod keys (Star Wars Squadrons module)
+| Key | Type | Values | Status |
+|---|---|---|---|
+| `SWS_Sharpness` | float | 0.0 - 1.0, default 0.5 (RCAS after DLSS, 0 = off) | implemented |
+| `SWS_AutoExposure` | int | 0 / 1, default 1 | implemented |
+| `SWS_MVFlipX` / `SWS_MVFlipY` | int | 0 / 1, defaults 1 / 1 (calibration, advanced) | implemented |
+| `SWS_JitterFlipX` / `SWS_JitterFlipY` | int | 0 / 1, defaults 0 / 1 (calibration, advanced) | implemented |
+| `SWS_MVJittered` | int | 0 / 1, default 0 (calibration, advanced) | implemented |
+| `SWS_QualityMode` | int | 0 = DLAA, 1 = Quality, 2 = Balanced, 3 = Performance, 4 = Ultra Performance, 5 = Custom | planned (upscaling) |
+| `SWS_CustomRenderScale` | float | 0.33 - 1.0 | planned (upscaling) |
+| `SWS_DebugOverlay` | int | 0 / 1 | planned |
 
 ## Game profile (`Documents\STAR WARS Squadrons\settings\ProfileOptions_profile`)
 Plain text `Key Value` lines, **ANSI (Windows-1252) encoded, not UTF-8** (e.g. audio device names with accents).
