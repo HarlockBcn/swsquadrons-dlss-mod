@@ -35,3 +35,19 @@ Findings from the shader dumps and in-game tests (game build installed 2026-12, 
 - The game's TAA sharpens its output (`GstRender.TemporalAASharpening`); DLSS doesn't: RCAS after DLSS, scale-independent
   (per 3x3 neighbourhood normalization), bounded overshoot.
 - Texture mip LOD bias -1 at DLAA (NVIDIA guidance) on anisotropic material samplers only (not shadow comparison samplers).
+
+## Upscaling (render scale < 100%)
+Frame order at a reduced render scale (e.g. 67%: 1288x724 -> 1920x1080):
+1. TAA resolve (render res) -> scene texture (R11G11B10, **11 mips**: copy it with `CopySubresourceRegion` of mip 0,
+   `CopyResource` silently fails against a 1-mip copy).
+2. 4 draws into the scene (lens flares / glow sprites, depth tested).
+3. Bloom compute chain (it also writes into / reuses the scene texture) + exposure histogram + bloom pyramid.
+4. Tonemap `PS 9D6E1613`: scene + bloom + 33^3 LUT -> render res R10G10B10A2. Samples with normalized UVs (resolution independent).
+5. UI at output res.
+6. Final pass (scene + UI -> swapchain): at 100% the 1:1 permutation (`CS 852A74B4`), below 100% the separable 4-tap
+   resample permutation (`CS 1BA6FF72` SDR, `CS 9D90C83C` scRGB/fp16 swapchain). The resample can't do a 1:1 copy safely
+   (64 groupshared source texels per 64 outputs + 3 filter taps).
+
+The mod: DLSS at output res; sprites = (scene right after the post-TAA draws) - (TAA copy), upsampled and added; the tonemap is
+re-issued at output res on that image; the final pass is replaced by `Luma_SWS_FinalComposite.hlsl` (transcription of the 1:1
+permutation, output mode per permutation). Result at 67%: same colors as TAA, ~20-30% more detail.
