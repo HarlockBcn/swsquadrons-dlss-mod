@@ -125,6 +125,9 @@ public sealed class ModSettings
       ini.Set(Section, KeySharpness, F(Sharpness));
       ini.Set(Section, KeyLodBias, F(LodBias));
       ini.Set(Section, KeyAutoExposure, AutoExposure ? "1" : "0");
+      // Until ReShade's tutorial is marked done it keeps its "Press Home to open the overlay" banner on screen forever
+      if (!int.TryParse(ini.Get("OVERLAY", "TutorialProgress"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var tutorial) || tutorial < 4)
+         ini.Set("OVERLAY", "TutorialProgress", "4");
       ini.Save();
    }
 
