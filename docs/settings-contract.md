@@ -18,3 +18,10 @@ Luma uses the section **`[Luma]`** for its core settings. The configurator must 
 | `SWS_DisableGameTaaSharpening` | int | 0 / 1 |
 | `SWS_AutoExposure` | int | 0 / 1 |
 | `SWS_DebugOverlay` | int | 0 / 1 |
+
+## Game profile (`Documents\STAR WARS Squadrons\settings\ProfileOptions_profile`)
+Plain text `Key Value` lines, **ANSI (Windows-1252) encoded, not UTF-8** (e.g. audio device names with accents).
+Edit it byte-preserving (read/write with Latin-1 / code page 28591, or replace bytes), only while the game is closed
+(the game rewrites it on exit), and keep a backup. Values the mod needs:
+- `GstRender.EnableDx12 0` (the mod is DX11 only)
+- `GstRender.EnableDynamicResolution 0` (not exposed in the PC options menu; dynamic resolution makes the TAA run below the output size)
