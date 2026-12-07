@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SWSquadronsDLSS</AssemblyName>
+    <RootNamespace>SWSquadronsDLSS</RootNamespace>
+    <Product>Star Wars Squadrons DLSS Mod</Product>
+    <Company>Harlock</Company>
+    <Authors>Harlock</Authors>
+    <Copyright>Harlock</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Single version source: version.json at the repository root -->
+    <ModVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\version.json')), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</ModVersion>
+    <Version>$(ModVersion)</Version>
+    <InformationalVersion>$(ModVersion)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- One self-contained exe -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Optional header banner (put banner.png in Assets): embedded when present, otherwise a drawn placeholder is used -->
+    <Resource Include="Assets\banner.png" Condition="Exists('Assets\banner.png')" />
+  </ItemGroup>
+
+</Project>
