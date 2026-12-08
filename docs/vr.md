@@ -61,6 +61,13 @@ TAA, upstream of the runtime.
 - Both sessions (phase 1 with the native TAA, phase 2 with DLAA) ran at exactly 60.0 frames/s with Virtual Desktop set
   to 72 Hz, so the 60 cap isn't DLSS's. Its source is unknown (the profile has `GstRender.VSyncEnabled 0` and
   `GstRender.FullscreenRefreshRate 60`; the desktop mirror window, SteamVR or Virtual Desktop may pace it).
+- Measured 2026-12-08 (DLAA, 2916x2936 per eye, Virtual Desktop 72 Hz, RTX 4080 SUPER), GPU time of DLSS + RCAS per
+  eye, 2 second averages: preset K ~1.7-2.0 ms (frame rate stays at 60), M ~5.8 ms (up to ~7.6 ms; frame rate drops
+  to ~48, momentarily ~40), E (CNN) ~0.95 ms (60). Without DLSS: 60, with the same occasional one-off dips (the game's).
+  Preset M is about 3x K at this size: K is the quality choice for VR DLAA, E the cheap one.
+- The second eye's measurement sometimes jumps to 6-7 ms for 10-20 s stretches while the first eye stays steady (also
+  with E, whose real cost is ~1 ms): likely the VR compositor (72 Hz, high priority) preempting the GPU inside that
+  timestamp window, as the frame rate doesn't change. Read the first eye's figure as DLSS's cost.
 - The game has its own VR render scale, `GstRender.ResolutionScaleVR` (1.0 here), separate from the flat
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
