@@ -22,6 +22,29 @@ The mod also works in the game's PC VR mode (OpenVR: SteamVR, Virtual Desktop an
 - **Preset K** is the best fit for VR. Preset M costs about three times more at VR resolutions.
 - The in-game panel (Home key) works in the desktop window (shown again with Ctrl+Shift+M while the mirror is skipped); in the headset it depends on ReShade's VR support.
 
+## When DLSS makes a difference in this game (and when it doesn't)
+Squadrons is a light game for a modern RTX card: a 2020 Frostbite forward renderer that often isn't limited by the GPU at native resolution. That changes what DLSS is good for here.
+
+**What DLSS costs.** DLSS works at its output resolution, not at the render resolution, so its cost doesn't shrink with the quality mode: Quality costs about as much as DLAA. Rendering at 67% saves the part of the frame that depends on resolution, and in this game that part is small. Measured in VR (RTX 4080 SUPER, Virtual Desktop at 90 Hz, 2928x2936 per eye, preset K, GPU time of the whole frame):
+
+| VR setting | GPU frame time | Frame rate |
+|---|---|---|
+| Off (game TAA, 100%) | 6.6 ms (menu), 7.0 ms (mission) | 90 (capped) |
+| Quality (render 67%, DLSS 1.6 ms per eye) | 7.3 ms (menu), 8.0 ms (mission) | 90 (capped) |
+| Quality, resolution factor 1.2 (DLSS 2.2 ms per eye) | 10.6 ms | ~79 |
+
+Quality costs slightly *more* than native TAA at 100% on this card: DLSS adds about 3 ms per frame, and rendering at 67% saves about 2-2.5 ms. Both grow with resolution at about the same pace, so raising the resolution doesn't by itself turn DLSS into a frame-rate gain. Flat-screen frame times haven't been measured yet; the same reasoning applies, with a much smaller DLSS cost at monitor resolutions.
+
+**Where you'll notice it: image quality.** DLSS replaces the game's TAA, which is soft and sharpens its output to compensate. At the same output resolution DLSS keeps more detail (about 20-30% more than TAA at 67% render scale, measured on screenshots). DLAA (100%) gives the cleanest image. On a fast card the most visible gain comes from spending the spare GPU time on resolution: supersampling on a flat screen, the resolution factor in VR.
+
+**Where you won't: frame rate, when the game already reaches it.** If the game already hits your monitor's or headset's refresh rate at native resolution, a lower render scale can't raise it: the frame rate stays the same and only the GPU headroom changes, sometimes downwards. The same holds when the CPU is the limit, or in VR when the desktop mirror paces the game (see *Skip the desktop mirror* above). DLSS only gains frames where native rendering misses the target: a weaker GPU, 4K or above, or a high VR resolution factor.
+
+**Choosing a setting**
+- Judge it with the **GPU frame time** in the in-game panel (Home key), not with the frame rate: two settings can both show 90 fps with very different headroom. Compare them in the same scene; at 90 Hz a frame has 11.1 ms, at 60 Hz 16.7 ms.
+- **Fast GPU, native already at the refresh rate:** pick for image quality. DLAA if it fits the frame time (in VR it adds about 3.5-4 ms per frame on top of native, an estimate from the per-eye cost), otherwise Quality, and use the remaining headroom on supersampling or the VR resolution factor.
+- **GPU-limited (weaker card, 4K, high VR factor):** Quality or Balanced to recover frame rate, keeping the detail close to native.
+- **Preset:** K looks best. E (CNN) costs about half as much in VR, at the price of a softer image. M costs about three times K at VR resolutions.
+
 ## Repository layout
 | Path | Content |
 |---|---|
