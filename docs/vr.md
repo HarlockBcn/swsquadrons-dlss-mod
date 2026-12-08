@@ -55,7 +55,7 @@ TAA, upstream of the runtime.
   submit to right eye submit, other presents marked) into `SWS_FrameLog_VR_<hhmmss>.txt`; copies and MSAA resolves are
   logged too, viewports show their offset and array views their slices.
 
-## Phase 3: upscaling per eye (in testing)
+## Phase 3: upscaling per eye (verified 2026-12-08: looks right and sharp)
 - At `GstRender.ResolutionScaleVR` 0.667 the game renders and submits smaller eyes (1944x1960 instead of 2916x2936,
   side-by-side 3888x1960); the compositor stretches them. Per eye: TAA, sometimes the post-TAA pass, bloom, the same
   tonemap into an RGBA8 eye image, the UI (`PS 1C01D3DF`) over it; at the end `PS 153450C3` composes both eyes into the
@@ -80,8 +80,9 @@ TAA, upstream of the runtime.
 - Verified 2026-12-08 (target 3072x3264, render 2048x2176, preset K): every frame 2 DLSS upscales, 2 tonemaps, 2 UI
   draws, 2 compositions with our eye images, no fallbacks, in the pause menu, in flight and in the main menu. DLSS
   ~1.8 ms per eye. 72 fps steady in stretches with the monitor at 75 Hz (60 where the monitor was at 60 Hz).
-- Post-TAA draws in flight reach 20 per eye, each followed by a full copy of the scene (render size): a candidate
-  optimization (copy once, before the bloom chain).
+- Post-TAA draws in flight reach 20 per eye. The scene snapshot is taken once, right before the first draw/dispatch
+  that isn't another draw into the same scene (or at the present), instead of a full copy after each draw (flat
+  upscaling uses the same path).
 
 ## Frame rate and timing
 - The mod measures its DLSS work (DLSS + the RCAS copy) per eye with GPU timestamps (ring of 6 frames, read back
