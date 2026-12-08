@@ -68,6 +68,11 @@ TAA, upstream of the runtime.
 - The second eye's measurement sometimes jumps to 6-7 ms for 10-20 s stretches while the first eye stays steady (also
   with E, whose real cost is ~1 ms): likely the VR compositor (72 Hz, high priority) preempting the GPU inside that
   timestamp window, as the frame rate doesn't change. Read the first eye's figure as DLSS's cost.
+- **The 60 cap was the desktop monitor (60 Hz).** The game presents its window (the VR mirror, a windowed blt-model
+  swapchain: 1280x720, 3 buffers, `DXGI_SWAP_EFFECT_DISCARD`, max frame latency 1) once per frame, and that present is
+  paced by the monitor. With the monitor at 75 Hz (2026-12-08, Virtual Desktop 72 Hz) the game ran up to 71.5 fps:
+  median 69 without DLSS, 63.5 with DLSS E (scenes not identical), GPU bound below 72. The window's Present call still
+  takes 2-3 ms on average (spikes 10-20 ms). Recommendation for VR: a monitor refresh rate at or above the headset's.
 - The game has its own VR render scale, `GstRender.ResolutionScaleVR` (1.0 here), separate from the flat
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
