@@ -621,16 +621,11 @@ public partial class MainWindow : Window
       // The game's desktop window (a mirror of the headset) paces VR to the monitor unless the add-on skips it
       int hz = MonitorRefreshRate();
       string monitorHz = hz > 0 ? $"{hz} Hz" : "the monitor's refresh rate";
-      if (s.VrSkipMirror)
-      {
-         VrMirrorNote.Foreground = (Brush)FindResource("Good");
-         VrMirrorNote.Text = $"This avoids the monitor refresh rate limit: in VR the game's window on the monitor isn't updated (it keeps its last image), so VR runs at the headset's refresh rate whatever the monitor's ({monitorHz}). Press {ModSettings.SkipMirrorHotkey} in game to show the mirror again.";
-      }
-      else
-      {
-         VrMirrorNote.Foreground = (Brush)FindResource("Warn");
-         VrMirrorNote.Text = $"Without skipping the mirror, VR frame rate is limited to the monitor's refresh rate ({monitorHz}): the game's window on the monitor paces VR, so a 60 Hz monitor caps VR at 60 fps. Skip the mirror (or press {ModSettings.SkipMirrorHotkey} in game), or set the monitor at or above the headset's refresh rate.";
-      }
+      // Not every setup is capped by the monitor: a fix for those who are, VSync off first
+      VrMirrorNote.Text = $"Only if your VR frame rate is stuck at the monitor's refresh rate (yours: {monitorHz}; for example 60 fps with a 60 Hz monitor): "
+         + "first turn VSync off in the game's video options. If it's still capped, skip the desktop mirror: in VR the game's window on the monitor "
+         + $"then isn't updated (it keeps its last image) and VR runs at the headset's refresh rate. {ModSettings.SkipMirrorHotkey} toggles it in game. "
+         + "Setting the monitor at or above the headset's refresh rate also avoids the cap.";
 
       var (dw, dh) = DisplayResolution();
       if (off)

@@ -13,6 +13,7 @@
     <Authors>Harlock</Authors>
     <Copyright>Harlock</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- Single version source: version.json at the repository root -->
     <ModVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\version.json')), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</ModVersion>
     <Version>$(ModVersion)</Version>
@@ -30,6 +31,8 @@
   <ItemGroup>
     <!-- Optional header banner (put banner.png in Assets): embedded when present, otherwise a drawn placeholder is used -->
     <Resource Include="Assets\banner.png" Condition="Exists('Assets\banner.png')" />
+    <!-- Window and taskbar icon (also the exe's icon through ApplicationIcon) -->
+    <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
 </Project>

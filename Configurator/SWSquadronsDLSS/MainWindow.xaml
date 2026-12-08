@@ -1,7 +1,7 @@
 ﻿<Window x:Class="SWSquadronsDLSS.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Star Wars Squadrons DLSS Mod" Width="820" Height="640" MinWidth="720" MinHeight="520"
+        Title="Star Wars Squadrons DLSS Mod" Icon="Assets/app.ico" Width="820" Height="640" MinWidth="720" MinHeight="520"
         Background="{StaticResource Bg}" Foreground="{StaticResource Text}" WindowStartupLocation="CenterScreen"
         Loaded="Window_Loaded">
     <DockPanel>
@@ -209,14 +209,25 @@
                                             <TextBlock x:Name="VrFactorHint" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Expander>
+                                    <Expander Margin="0,4,0,0" Foreground="{StaticResource Muted}">
+                                        <Expander.Header>
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="VR performance tips"/>
+                                        </Expander.Header>
+                                        <StackPanel Margin="20,2,0,0">
+                                            <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                                                       Text="When playing in VR, turn off motion blur, HDR and vertical sync (VSync) in the game's options."/>
+                                            <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Accent}" TextWrapping="Wrap"
+                                                       Text="For more frame rate in VR, lower above all Shadow quality and Volumetric quality in the game's VR graphics options."/>
+                                        </StackPanel>
+                                    </Expander>
                                     <CheckBox x:Name="VrSkipMirrorCheck" Margin="0,8,0,0" Checked="Settings_Changed" Unchecked="Settings_Changed"
-                                              Content="Skip the desktop mirror (Ctrl+Shift+M toggles it in game)"/>
+                                              Content="Skip the desktop mirror (only if VR is capped at the monitor's refresh rate)"/>
                                     <Expander Margin="0,4,0,0" Foreground="{StaticResource Muted}">
                                         <Expander.Header>
                                             <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="About the desktop mirror and window focus"/>
                                         </Expander.Header>
                                         <StackPanel Margin="20,2,0,0">
-                                            <TextBlock x:Name="VrMirrorNote" Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="VrMirrorNote" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
                                             <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap"
                                                        Text="Keep the game's window on the monitor (the mirror) in focus while playing in VR: if another window takes the focus, the game may not work properly (for example, it stops responding to the controls). Click the game's window to give it the focus back."/>
                                         </StackPanel>

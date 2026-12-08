@@ -12,6 +12,8 @@
 - VR: "Skip the desktop mirror" option (off by default), with a note on what it does: skipped, VR runs at the headset's refresh rate; not skipped, VR is limited to the monitor's refresh rate.
 - The render scale slider only shows in Custom mode.
 - VR: resolution factor slider (1.0x-3.0x per axis); the game's VR render scale becomes factor x the mode's ratio (Off: the factor).
+- VR section: the explanations under the resolution factor and the mirror option are collapsible. New "VR performance tips": turn off motion blur, HDR and VSync in VR, and lower above all Shadow and Volumetric quality. Skipping the mirror is now described as the fix for a VR frame rate capped at the monitor's refresh rate, after turning VSync off.
+- Application icon (window, taskbar and exe).
 
 ### Mod
 - VR resolution factor (`SWS_VRResolutionFactor`, 1.0x-3.0x per axis, configurator): DLSS's VR output is the headset's recommended eye resolution x the factor, for runtimes that can't raise their own (Virtual Desktop through SteamVR). The in-game panel shows the resulting per-eye resolution.
