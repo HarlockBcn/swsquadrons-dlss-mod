@@ -31,6 +31,17 @@ TAA, upstream of the runtime.
 - 30 s into VR, right after the automatic frame log, the game shut OpenVR down, resized its window to 1280x720 and
   re-initialized OpenVR 30 s later (whether the capture's long frame caused it is unconfirmed).
 
+## Phase 2: DLAA per eye (in testing)
+- VR mode is recognized from the frame itself, independent of ReShade: two resolves of the same area per frame (the
+  desktop present delimits frames) from cameras 0.02-0.3 apart; 3 such frames switch it on, 60 frames without switch
+  it off. In VR mode only those two resolves are replaced; the first is eye 0, the second eye 1.
+- Eye 0 uses Core's DLSS instance; eye 1 a view of it (`SR::SuperResolutionImpl::CreateView`: its own NGX feature and
+  history, sharing the NGX runtime initialized once per device) with its own output texture. The view is destroyed
+  when the SR type changes and before Core deinitializes SR on device destruction.
+- Each eye is DLAA in place (DLSS output = the eye's render size, copied into u3 with RCAS), so everything after the
+  TAA (bloom, tonemap, UI, side-by-side composition) is the game's. The mip LOD bias applies as in flat DLAA.
+- The frame log's frame boundary is the desktop present in VR too; no automatic capture any more (Ctrl+Shift+L).
+
 ## Phase 1 diagnostics build
 - While ReShade's VR swapchain exists, every TAA resolve is left to the game (no DLSS) and recorded.
 - `SWS_VRDiag.txt` (game folder, rewritten each session once VR starts): VR swapchain size, then every 2 seconds the
@@ -46,6 +57,5 @@ TAA, upstream of the runtime.
   per-eye resolution the runtime asks for (SteamVR's per-app resolution / supersampling), not the monitor. Decide how
   the configurator specifies it (read it from the runtime, from the game's eye textures, or let the user pick) and how
   the game's Resolution Scale maps to it.
-- Per-eye DLSS: two feature instances (Luma creates one per device today), per-eye jitter and history.
 - The upscaling path (post-TAA sprites, re-issued tonemap, final pass) for the VR frame.
 - ReShade overlay with OpenComposite (it replaces `openvr_api.dll`); warn against OpenXR Toolkit upscaling on top of DLSS.
