@@ -105,6 +105,12 @@ TAA, upstream of the runtime.
   ~1.55-1.6 ms per eye; 60 fps until skip mirror was turned on (monitor 60 Hz), then 88.5-90. The user saw it slightly
   worse than DLSS off at 100% in Virtual Desktop's overlay; that session's log was overwritten, so the GPU frame time
   above was added to compare the two.
+- Off (native TAA, 2928x2936) vs Quality 67% (DLSS K, 1952x1960 -> 2928x2936), 2026-12-08, Virtual Desktop 90 Hz, skip
+  mirror on, ~2 min each, GPU frame time (2 second averages): menu before the mission (same scene) 6.64 vs 7.28 ms,
+  mission 6.98 vs 8.03 ms; both 89-90 fps. DLSS itself 2 x 1.58 ms per frame: rendering at 67% saves ~2-2.5 ms, less
+  than DLSS adds, so Quality costs ~0.6-1 ms more than native TAA at 100% on this GPU. Headroom left at 90 Hz (11.1
+  ms): ~4 ms off, ~3 ms Quality. In VR, DLSS here is for image quality, not frame rate (it would only gain frames where
+  native 100% misses the headset's rate: a weaker GPU or a higher headset resolution).
 - The second eye's measurement sometimes jumps to 6-7 ms for 10-20 s stretches while the first eye stays steady (also
   with E, whose real cost is ~1 ms): likely the VR compositor (72 Hz, high priority) preempting the GPU inside that
   timestamp window, as the frame rate doesn't change. Read the first eye's figure as DLSS's cost.
