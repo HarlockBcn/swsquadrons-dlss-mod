@@ -53,3 +53,9 @@ Edit it byte-preserving (read/write with Latin-1 / code page 28591), only while 
 - `GstRender.EnableDynamicResolution 0` (not exposed in the PC options menu; dynamic resolution makes the TAA run below the output size)
 - `GstRender.ResolutionScale <supersampling x DLSS ratio>` (6 decimals, e.g. `0.667000`; above 1.0 with supersampling)
 - `GstRender.ResolutionScaleVR <VR DLSS ratio>` (the game's VR render scale, relative to the runtime's recommended eye size)
+
+Display card (written to the profile and to the keys `BootOptions`, in the same folder, already has):
+- `GstRender.FullscreenScreen <n>`: the monitor, as the DXGI output index of the first GPU (assumed to be the game's numbering; to verify in game)
+- `GstRender.FullscreenEnabled` / `GstRender.FullscreenMode`: `1` / `0` = exclusive fullscreen, `0` / `2` = borderless window (other combinations are left untouched)
+- `GstRender.ResolutionWidth` / `ResolutionHeight` / `FullscreenRefreshRate`: a DXGI mode of that monitor (refresh rate as the exact rational, e.g. `75.028999`); borderless writes the monitor's desktop mode.
+  A fullscreen mode the monitor lacks (seen: 1024x768 @ 75 Hz, a mode of another monitor, on a 75 Hz monitor that only has 1024x768 @ 60) keeps the game from starting.

@@ -19,6 +19,8 @@ public partial class MainWindow : Window
 
    private readonly AppConfig _config = AppConfig.Load();
    private ModSettings _settings = new();
+   private List<DisplayMonitor> _monitors = new();
+   private DisplaySettings? _display;
    private ReleaseInfo? _release;
    private bool _loading;
    private bool _busy;
@@ -381,7 +383,127 @@ public partial class MainWindow : Window
    private void LoadSettings()
    {
       _settings = HasGame ? ModSettings.Load(IniFile.Load(ReShadeIniPath)) : new ModSettings();
+      LoadDisplay();
       ShowSettings();
+   }
+
+   // ------------------------------------------------------------------ display
+
+   private DisplayMonitor? SelectedMonitor => MonitorCombo.SelectedIndex >= 0 && MonitorCombo.SelectedIndex < _monitors.Count ? _monitors[MonitorCombo.SelectedIndex] : null;
+
+   private WindowMode SelectedWindowMode => WindowModeCombo.SelectedIndex switch
+   {
+      0 => WindowMode.Fullscreen,
+      1 => WindowMode.Borderless,
+      _ => WindowMode.KeepGame,
+   };
+
+   /// <summary>The mode written to the profile: the chosen fullscreen mode, otherwise the monitor's desktop mode.</summary>
+   private DisplayMode? SelectedDisplayMode
+   {
+      get
+      {
+         var monitor = SelectedMonitor;
+         if (monitor == null)
+            return null;
+         if (SelectedWindowMode == WindowMode.Fullscreen)
+            return FullscreenModeCombo.SelectedIndex >= 0 && FullscreenModeCombo.SelectedIndex < monitor.Modes.Count ? monitor.Modes[FullscreenModeCombo.SelectedIndex] : null;
+         return monitor.DesktopMode ?? monitor.Modes.FirstOrDefault();
+      }
+   }
+
+   /// <summary>Reads the monitors and the game's display settings (profile) into the Display card.</summary>
+   private void LoadDisplay()
+   {
+      _monitors = DisplayInfo.GetMonitors();
+      var profile = GameProfile.TryLoad();
+      _display = profile != null ? DisplaySettings.Load(profile) : null;
+
+      _loading = true;
+      MonitorCombo.Items.Clear();
+      foreach (var m in _monitors)
+         MonitorCombo.Items.Add(m.ToString());
+      WindowModeCombo.Items.Clear();
+      WindowModeCombo.Items.Add("Fullscreen");
+      WindowModeCombo.Items.Add("Borderless window");
+      if (_display?.Mode == WindowMode.KeepGame)
+         WindowModeCombo.Items.Add("Keep the game's setting (window)");
+
+      bool usable = _display != null && _monitors.Count > 0;
+      MonitorCombo.IsEnabled = WindowModeCombo.IsEnabled = FullscreenModeCombo.IsEnabled = usable;
+      // The monitor choice only matters with more than one
+      MonitorLabel.Visibility = MonitorCombo.Visibility = _monitors.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+      DisplayWarning.Visibility = Visibility.Collapsed;
+      if (!usable)
+      {
+         FullscreenModeCombo.Items.Clear();
+         _loading = false;
+         DisplayHint.Text = _monitors.Count == 0 ? "The monitors could not be read." : "The game's settings file was not found: start the game once and close it.";
+         return;
+      }
+
+      var d = _display!;
+      int screen = d.Screen >= 0 && d.Screen < _monitors.Count ? d.Screen : Math.Max(0, _monitors.FindIndex(m => m.Primary));
+      MonitorCombo.SelectedIndex = screen;
+      WindowModeCombo.SelectedIndex = (int)d.Mode;
+      FillFullscreenModes(_monitors[screen], d.Width, d.Height, d.RefreshRate);
+      _loading = false;
+
+      if (!d.IsValidOn(_monitors))
+      {
+         string where = d.Screen >= 0 && d.Screen < _monitors.Count ? $"monitor {d.Screen + 1} ({_monitors[d.Screen].Name})" : $"monitor {d.Screen + 1}, which isn't connected";
+         DisplayWarning.Text = $"The game is set to fullscreen at {d.Width}×{d.Height} @ {Math.Round(d.RefreshRate)} Hz on {where}, a mode that monitor doesn't have: the game may not start. Save to apply the mode selected here.";
+         DisplayWarning.Visibility = Visibility.Visible;
+      }
+      UpdateDisplayLabels();
+   }
+
+   /// <summary>Lists the monitor's fullscreen modes, selecting the given one if it exists, otherwise the desktop mode.</summary>
+   private void FillFullscreenModes(DisplayMonitor monitor, int width, int height, double refresh)
+   {
+      FullscreenModeCombo.Items.Clear();
+      foreach (var mode in monitor.Modes)
+         FullscreenModeCombo.Items.Add(mode.ToString());
+      var selected = monitor.Find(width, height, refresh)
+         ?? monitor.Modes.Where(m => m.Width == width && m.Height == height).OrderByDescending(m => m.RefreshRate).FirstOrDefault()
+         ?? monitor.DesktopMode;
+      FullscreenModeCombo.SelectedIndex = selected != null ? monitor.Modes.ToList().IndexOf(selected) : (monitor.Modes.Count > 0 ? 0 : -1);
+   }
+
+   private void Monitor_Changed(object sender, RoutedEventArgs e)
+   {
+      if (_loading || SelectedMonitor is not { } monitor)
+         return;
+      // Keep the chosen resolution and refresh rate if the new monitor has them
+      var previous = FullscreenModeCombo.SelectedItem as string;
+      var current = _monitors.SelectMany(m => m.Modes).FirstOrDefault(m => m.ToString() == previous);
+      _loading = true;
+      FillFullscreenModes(monitor, current?.Width ?? monitor.DesktopWidth, current?.Height ?? monitor.DesktopHeight, current?.RefreshRate ?? monitor.DesktopRefresh);
+      _loading = false;
+      Display_Changed(sender, e);
+   }
+
+   private void Display_Changed(object sender, RoutedEventArgs e)
+   {
+      if (_loading)
+         return;
+      UpdateDisplayLabels();
+      UpdateSettingsLabels();
+   }
+
+   private void UpdateDisplayLabels()
+   {
+      if (SelectedMonitor is not { } monitor)
+         return;
+      bool fullscreen = SelectedWindowMode == WindowMode.Fullscreen;
+      FullscreenModeCombo.IsEnabled = fullscreen;
+      FullscreenModeLabel.Opacity = fullscreen ? 1 : 0.5;
+      DisplayHint.Text = SelectedWindowMode switch
+      {
+         WindowMode.Fullscreen => "Exclusive fullscreen switches the monitor to the mode selected here. Only modes this monitor supports are listed.",
+         WindowMode.Borderless => $"A window covering the monitor at its desktop resolution ({monitor.DesktopWidth}×{monitor.DesktopHeight} @ {monitor.DesktopRefresh} Hz). The most reliable choice with several monitors or in VR.",
+         _ => "The game's window setting is kept; only the monitor and resolution are written.",
+      };
    }
 
    private void ShowSettings()
@@ -438,6 +560,8 @@ public partial class MainWindow : Window
    /// <summary>The display resolution the game uses: the profile's resolution, otherwise the primary screen.</summary>
    private (int Width, int Height) DisplayResolution()
    {
+      if (SelectedMonitor is { } monitor && SelectedDisplayMode is { } mode)
+         return SelectedWindowMode == WindowMode.Fullscreen ? (mode.Width, mode.Height) : (monitor.DesktopWidth, monitor.DesktopHeight);
       var profile = GameProfile.TryLoad();
       if (profile != null && int.TryParse(profile.Get("GstRender.ResolutionWidth"), out int w) && int.TryParse(profile.Get("GstRender.ResolutionHeight"), out int h) && w > 0 && h > 0)
          return (w, h);
@@ -502,10 +626,22 @@ public partial class MainWindow : Window
          {
             _settings.ApplyToProfile(profile);
             profileNote = _settings.Mode == QualityMode.Off ? "Game settings updated." : $"The game's Resolution Scale was set to {_settings.GameResolutionScale * 100:0.#}% (VR: {_settings.GameVrResolutionScale * 100:0.#}%).";
+            if (_display != null && SelectedMonitor is { } monitor && SelectedDisplayMode is { } mode)
+            {
+               _display.Mode = SelectedWindowMode;
+               _display.Apply(profile, monitor, mode);
+               profileNote += SelectedWindowMode switch
+               {
+                  WindowMode.Fullscreen => $"\nDisplay: fullscreen {mode} on monitor {monitor.Index + 1} ({monitor.Name}).",
+                  WindowMode.Borderless => $"\nDisplay: borderless window on monitor {monitor.Index + 1} ({monitor.Name}).",
+                  _ => $"\nDisplay: monitor {monitor.Index + 1} ({monitor.Name}).",
+               };
+               DisplayWarning.Visibility = Visibility.Collapsed;
+            }
          }
          else
             profileNote = "The game's settings file was not found: start the game once, close it and save again.";
-         SetStatus("Settings saved. " + profileNote);
+         SetStatus("Settings saved. " + profileNote.Replace("\n", " "));
          if (showMessage)
             MessageBox.Show("Settings saved.\n\n" + profileNote, "Settings", MessageBoxButton.OK, MessageBoxImage.Information);
       }

@@ -65,6 +65,8 @@ public sealed class GameProfile
       _lines.Insert(insert, $"{key} {value}");
    }
 
+   public bool Has(string key) => Get(key) != null;
+
    public void SetFloat(string key, float value) => Set(key, value.ToString("0.000000", CultureInfo.InvariantCulture));
 
    /// <summary>Writes the profile, keeping a one-time backup of the original next to it.</summary>
