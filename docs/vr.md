@@ -103,10 +103,23 @@ TAA, upstream of the runtime.
   paced by the monitor. With the monitor at 75 Hz (2026-12-08, Virtual Desktop 72 Hz) the game ran up to 71.5 fps:
   median 69 without DLSS, 63.5 with DLSS E (scenes not identical), GPU bound below 72. The window's Present call still
   takes 2-3 ms on average (spikes 10-20 ms). Recommendation for VR: a monitor refresh rate at or above the headset's.
+- No mirror (investigated 2026-12-08): the game has no PC option for it. The executable's `VrSettings.SocialScreenMode`
+  (Off/Mirroring/Separate) is typed `PsVrSocialScreenMode`, PSVR's social screen; probably ignored on PC. Hiding or
+  minimizing the window is risky (Frostbite's focus-loss input quirks, the panel lives there). What matters is the
+  window's Present waiting for the monitor, not drawing the mirror (1280x720, negligible).
+- Window Present diagnostics (development builds): the game's window Present/Present1 is hooked in DXGI itself (below
+  ReShade, which passes the game's arguments through) on the window swapchain's creation. Every 2 second VR window in
+  `SWS_VRDiag.txt` gets a `window Present` line: presents per second, the sync interval the game asked for, the flags,
+  the time inside DXGI's Present (ReShade's present to finish_present also includes its own work), results, and the
+  same for flat mode before VR. Test mode, VR only (panel Diagnostics or Ctrl+Shift+M, logged): the game's, don't wait
+  (sync interval 0), or skip (the window isn't presented and keeps its last image; pacing is then OpenVR's).
 - The game has its own VR render scale, `GstRender.ResolutionScaleVR` (1.0 here), separate from the flat
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
 ## Pending
+- VR without the monitor's pacing: test the window Present diagnostics build (sync interval asked in VR, time inside
+  DXGI, then the "don't wait" and "skip" modes at a monitor rate below the headset's). If one holds the headset's rate
+  without side effects, make it the user builds' behaviour in VR and drop the README's monitor refresh note.
 - ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`). Optional later:
   a VR supersampling factor (target = recommended x factor).
 - User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);
