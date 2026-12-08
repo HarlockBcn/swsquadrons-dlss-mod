@@ -55,6 +55,15 @@ TAA, upstream of the runtime.
   submit to right eye submit, other presents marked) into `SWS_FrameLog_VR_<hhmmss>.txt`; copies and MSAA resolves are
   logged too, viewports show their offset and array views their slices.
 
+## Frame rate and timing
+- The mod measures its DLSS work (DLSS + the RCAS copy) per eye with GPU timestamps (ring of 6 frames, read back
+  without waiting): average in the panel, average and maximum per 2 second window in `SWS_VRDiag.txt`.
+- Both sessions (phase 1 with the native TAA, phase 2 with DLAA) ran at exactly 60.0 frames/s with Virtual Desktop set
+  to 72 Hz, so the 60 cap isn't DLSS's. Its source is unknown (the profile has `GstRender.VSyncEnabled 0` and
+  `GstRender.FullscreenRefreshRate 60`; the desktop mirror window, SteamVR or Virtual Desktop may pace it).
+- The game has its own VR render scale, `GstRender.ResolutionScaleVR` (1.0 here), separate from the flat
+  `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
+
 ## Pending
 - **Resolution in the configurator for VR.** The DLSS target, the quality ratio and supersampling are derived from the
   monitor's resolution today (`device_data.output_resolution`, the configurator's display size). In VR the target is the
