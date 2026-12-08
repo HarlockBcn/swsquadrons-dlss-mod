@@ -256,6 +256,22 @@
                                 <TextBlock TextWrapping="Wrap" Text="Replaces the game's temporal anti-aliasing with NVIDIA DLSS (DLAA and Super Resolution), with optional supersampling, sharpening and texture LOD bias."/>
                                 <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Warn}"
                                            Text="The mod is injected through ReShade, so it only works with Easy Anti-Cheat disabled (single player). Never use it online: modified game files with Easy Anti-Cheat running may get your account banned."/>
+                                <Expander Margin="0,6,0,0" Foreground="{StaticResource Accent}">
+                                    <Expander.Header>
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Text="How to play without Easy Anti-Cheat (single player only)"/>
+                                    </Expander.Header>
+                                    <StackPanel Margin="20,4,0,0">
+                                        <TextBlock FontSize="12" TextWrapping="Wrap" Text="1. Close the game and the EA app."/>
+                                        <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0">
+                                            <Run Text="2. In the game folder, rename "/><Run FontWeight="SemiBold" Text="starwarssquadrons_launcher.exe"/><Run Text=" to "/><Run FontWeight="SemiBold" Text="starwarssquadrons_launcher.exe.bak"/><Run Text=" (your backup)."/>
+                                        </TextBlock>
+                                        <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0">
+                                            <Run Text="3. Copy "/><Run FontWeight="SemiBold" Text="starwarssquadrons.exe"/><Run Text=" and rename the copy to "/><Run FontWeight="SemiBold" Text="starwarssquadrons_launcher.exe"/><Run Text="."/>
+                                        </TextBlock>
+                                        <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{StaticResource Muted}"
+                                                   Text="The EA app then starts the game directly, without Easy Anti-Cheat, and the Status line shows it as disabled. Online multiplayer doesn't work this way. A game update or a Repair in the EA app restores the original launcher: repeat the steps afterwards. To undo it, delete the copy and rename the backup back, or run Repair."/>
+                                    </StackPanel>
+                                </Expander>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Card}">
