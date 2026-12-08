@@ -116,6 +116,8 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="Mode" VerticalAlignment="Center" Margin="0,2"/>
                                     <ComboBox Grid.Column="1" x:Name="ModeCombo" Margin="0,2" SelectionChanged="Settings_Changed"/>
@@ -131,8 +133,12 @@
                                     <TextBlock Grid.Row="2" Grid.Column="2" x:Name="SuperSamplingValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                     <TextBlock Grid.Row="3" Grid.ColumnSpan="3" x:Name="ResolutionChain" Margin="0,4,0,0" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Row="4" Grid.ColumnSpan="3" x:Name="ModeHint" Margin="0,4,0,8" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+
+                                    <TextBlock Grid.Row="5" x:Name="VrModeLabel" Text="VR mode" VerticalAlignment="Center" Margin="0,2"/>
+                                    <ComboBox Grid.Row="5" Grid.Column="1" x:Name="VrModeCombo" Margin="0,2" SelectionChanged="Settings_Changed"/>
                                 </Grid>
-                                <TextBlock x:Name="ModeHint" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="VrModeHint" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
 

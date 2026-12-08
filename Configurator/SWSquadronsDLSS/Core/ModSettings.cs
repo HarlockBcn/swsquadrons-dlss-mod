@@ -31,11 +31,13 @@ public sealed class ModSettings
    public const string KeyQualityMode = "SWS_QualityMode";
    public const string KeyCustomRenderScale = "SWS_CustomRenderScale";
    public const string KeySuperSampling = "SWS_SuperSampling";
+   public const string KeyVrQualityMode = "SWS_VRQualityMode";
    public const string KeySharpness = "SWS_Sharpness";
    public const string KeyLodBias = "SWS_LodBias";
    public const string KeyAutoExposure = "SWS_AutoExposure";
    // Game profile
    public const string ProfileResolutionScale = "GstRender.ResolutionScale";
+   public const string ProfileResolutionScaleVR = "GstRender.ResolutionScaleVR";
    public const string ProfileDx12 = "GstRender.EnableDx12";
    public const string ProfileDynamicResolution = "GstRender.EnableDynamicResolution";
 
@@ -51,6 +53,11 @@ public sealed class ModSettings
    };
 
    public QualityMode Mode { get; set; } = QualityMode.DLAA;
+   /// <summary>
+   /// VR's quality mode (DLAA to Ultra Performance; DLSS on/off follows <see cref="Mode"/>). In VR the add-on's DLSS target
+   /// is the headset's recommended eye resolution (from the VR runtime), so only the game's VR render scale is set: the ratio.
+   /// </summary>
+   public QualityMode VrMode { get; set; } = QualityMode.DLAA;
    public float CustomRenderScale { get; set; } = 1.0f;
    public float SuperSampling { get; set; } = 1.0f;
    public int Preset { get; set; } = 11;
@@ -81,12 +88,17 @@ public sealed class ModSettings
 
    public float MaxSuperSampling => MaxSuperSamplingFactor;
 
+   /// <summary>The game's VR render scale (relative to the headset's recommended eye resolution): the VR mode's DLSS ratio.</summary>
+   public float GameVrResolutionScale => MathF.Round(RenderScaleFor(VrMode, 1.0f), 4);
+
    public void Clamp()
    {
       CustomRenderScale = Math.Clamp(CustomRenderScale, 0.33f, 1.0f);
       SuperSampling = MathF.Round(Math.Clamp(SuperSampling, 1.0f, MathF.Max(1.0f, MaxSuperSampling)) * 10f) / 10f;
       Sharpness = Math.Clamp(Sharpness, 0f, 2f);
       LodBias = Math.Clamp(LodBias, -2f, 0f);
+      if (VrMode < QualityMode.DLAA || VrMode > QualityMode.UltraPerformance)
+         VrMode = QualityMode.DLAA;
       if (Presets.All(p => p.Value != Preset))
          Preset = 0;
    }
@@ -107,6 +119,7 @@ public sealed class ModSettings
          s.Mode = QualityMode.Off;
       s.CustomRenderScale = ParseFloat(ini.Get(Section, KeyCustomRenderScale), s.CustomRenderScale);
       s.SuperSampling = ParseFloat(ini.Get(Section, KeySuperSampling), s.SuperSampling);
+      s.VrMode = (QualityMode)ParseInt(ini.Get(Section, KeyVrQualityMode), 0);
       s.Preset = ParseInt(ini.Get(Section, KeyDlssPreset), s.Preset);
       s.Sharpness = ParseFloat(ini.Get(Section, KeySharpness), s.Sharpness);
       s.LodBias = ParseFloat(ini.Get(Section, KeyLodBias), s.LodBias);
@@ -122,6 +135,7 @@ public sealed class ModSettings
       ini.Set(Section, KeyQualityMode, ((int)Mode).ToString(CultureInfo.InvariantCulture));
       ini.Set(Section, KeyCustomRenderScale, F(CustomRenderScale));
       ini.Set(Section, KeySuperSampling, F(SuperSampling));
+      ini.Set(Section, KeyVrQualityMode, ((int)VrMode).ToString(CultureInfo.InvariantCulture));
       ini.Set(Section, KeyDlssPreset, Preset.ToString(CultureInfo.InvariantCulture));
       ini.Set(Section, KeySharpness, F(Sharpness));
       ini.Set(Section, KeyLodBias, F(LodBias));
@@ -132,13 +146,19 @@ public sealed class ModSettings
       ini.Save();
    }
 
-   /// <summary>The game profile values the mod needs, plus the render scale (supersampling x DLSS ratio, unless Off).</summary>
+   /// <summary>
+   /// The game profile values the mod needs, plus the render scales unless Off: flat = supersampling x DLSS ratio, VR = the
+   /// VR mode's DLSS ratio.
+   /// </summary>
    public void ApplyToProfile(GameProfile profile)
    {
       profile.Set(ProfileDx12, "0");
       profile.Set(ProfileDynamicResolution, "0");
       if (Mode != QualityMode.Off)
+      {
          profile.SetFloat(ProfileResolutionScale, GameResolutionScale);
+         profile.SetFloat(ProfileResolutionScaleVR, GameVrResolutionScale);
+      }
       profile.Save();
    }
 }

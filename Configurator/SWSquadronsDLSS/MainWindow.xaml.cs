@@ -40,6 +40,9 @@ public partial class MainWindow : Window
       InitializeComponent();
       foreach (var mode in Modes)
          ModeCombo.Items.Add(mode.Name);
+      // VR: DLAA to Ultra Performance (no custom scale; on/off follows the main mode)
+      for (int i = (int)QualityMode.DLAA; i <= (int)QualityMode.UltraPerformance; i++)
+         VrModeCombo.Items.Add(Modes[i].Name);
       foreach (var preset in ModSettings.Presets)
          PresetCombo.Items.Add(preset.Name);
       _gameWatch.Tick += (_, _) => UpdateGameRunning();
@@ -255,7 +258,8 @@ public partial class MainWindow : Window
          bool dx12 = profile.Get(ModSettings.ProfileDx12) == "1";
          bool dynamic = profile.Get(ModSettings.ProfileDynamicResolution) == "1";
          var scale = profile.GetFloat(ModSettings.ProfileResolutionScale) ?? 1f;
-         var text = $"{(dx12 ? "DirectX 12" : "DirectX 11")}, resolution scale {scale * 100:0}%{(dynamic ? ", dynamic resolution ON" : "")}";
+         var vrScale = profile.GetFloat(ModSettings.ProfileResolutionScaleVR) ?? 1f;
+         var text = $"{(dx12 ? "DirectX 12" : "DirectX 11")}, resolution scale {scale * 100:0}% (VR {vrScale * 100:0}%){(dynamic ? ", dynamic resolution ON" : "")}";
          if (dx12 || dynamic)
             text += " — saving the settings fixes this";
          SetLine(StatusRenderer, text, dx12 || dynamic ? "Warn" : "Good");
@@ -382,6 +386,7 @@ public partial class MainWindow : Window
    {
       _loading = true;
       ModeCombo.SelectedIndex = (int)_settings.Mode;
+      VrModeCombo.SelectedIndex = (int)_settings.VrMode;
       CustomScaleSlider.Value = Math.Round(_settings.CustomRenderScale * 100);
       SuperSamplingSlider.Maximum = Math.Max(1.0, _settings.MaxSuperSampling);
       SuperSamplingSlider.Value = _settings.SuperSampling;
@@ -398,6 +403,8 @@ public partial class MainWindow : Window
       if (_loading || ModeCombo.SelectedIndex < 0)
          return;
       _settings.Mode = (QualityMode)ModeCombo.SelectedIndex;
+      if (VrModeCombo.SelectedIndex >= 0)
+         _settings.VrMode = (QualityMode)VrModeCombo.SelectedIndex;
       _settings.CustomRenderScale = (float)(CustomScaleSlider.Value / 100.0);
       _settings.SuperSampling = (float)SuperSamplingSlider.Value;
       if (PresetCombo.SelectedIndex >= 0)
@@ -441,6 +448,13 @@ public partial class MainWindow : Window
       PresetHint.Text = PresetCombo.SelectedIndex >= 0 ? ModSettings.Presets[PresetCombo.SelectedIndex].Description : "";
       ModeHint.Text = Modes[(int)s.Mode].Hint + (s.SuperSampling > 1.0f && !off
          ? $"  With supersampling the game renders at {s.GameResolutionScale * 100:0.#}% of the display resolution." : "");
+      VrModeCombo.IsEnabled = !off;
+      VrModeLabel.Opacity = off ? 0.5 : 1;
+      VrModeHint.Text = off
+         ? "VR: DLSS is off, the game uses its own anti-aliasing."
+         : $"VR: DLSS outputs at the headset's recommended eye resolution (SteamVR / Virtual Desktop) and the game renders each eye at "
+           + $"{s.GameVrResolutionScale * 100:0.#}% of it (its VR resolution scale). Set the monitor's refresh rate at or above the headset's: "
+           + "the game's desktop window paces VR. Preset K suits VR; M costs about three times more.";
 
       var (dw, dh) = DisplayResolution();
       if (off)
@@ -473,7 +487,7 @@ public partial class MainWindow : Window
          else if (GameProfile.TryLoad() is { } profile)
          {
             _settings.ApplyToProfile(profile);
-            profileNote = _settings.Mode == QualityMode.Off ? "Game settings updated." : $"The game's Resolution Scale was set to {_settings.GameResolutionScale * 100:0.#}%.";
+            profileNote = _settings.Mode == QualityMode.Off ? "Game settings updated." : $"The game's Resolution Scale was set to {_settings.GameResolutionScale * 100:0.#}% (VR: {_settings.GameVrResolutionScale * 100:0.#}%).";
          }
          else
             profileNote = "The game's settings file was not found: start the game once, close it and save again.";
