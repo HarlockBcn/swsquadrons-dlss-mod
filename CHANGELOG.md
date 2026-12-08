@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+### Changed
+- The configurator warns before installing the mod or launching the game with it while Easy Anti-Cheat is enabled (the mod can't work with EAC, and modified files with EAC running may get the account banned): explicit Yes/No confirmation, No by default.
+- Clearer Easy Anti-Cheat status line and About text (online ban risk).
+
 ## [0.1.0] - 2026-12-08
 ### Added
 - DLSS DLAA replacing the game's TAA (DX11), with live settings in the ReShade overlay (Luma tab).

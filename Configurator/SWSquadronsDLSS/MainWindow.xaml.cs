@@ -242,7 +242,7 @@ public partial class MainWindow : Window
       if (hasGame)
       {
          bool eac = GameLocator.IsEacActive(GameFolder);
-         SetLine(StatusEac, eac ? "Active — the mod can't load while Easy Anti-Cheat is enabled" : "Disabled", eac ? "Bad" : "Good");
+         SetLine(StatusEac, eac ? "Active — the mod won't work, and using it with Easy Anti-Cheat enabled risks an online ban" : "Disabled", eac ? "Bad" : "Good");
       }
       else
          SetLine(StatusEac, "—", "Muted");
@@ -280,8 +280,26 @@ public partial class MainWindow : Window
 
    // ------------------------------------------------------------------ install
 
+   /// <summary>
+   /// With Easy Anti-Cheat enabled the mod can't work, and modified files in the game with EAC running may get the account
+   /// banned: the user has to confirm explicitly (default answer: No).
+   /// </summary>
+   private bool ConfirmEacRisk(string action)
+   {
+      if (!HasGame || !GameLocator.IsEacActive(GameFolder))
+         return true;
+      return MessageBox.Show(
+         "Easy Anti-Cheat is enabled for this game.\n\n" +
+         "The mod can't work with it, and using modified game files while Easy Anti-Cheat is running may get your EA account banned from online play.\n\n" +
+         "The mod is meant for single player with Easy Anti-Cheat disabled. Never use it online.\n\n" +
+         $"{action} anyway?",
+         "Easy Anti-Cheat is enabled", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+   }
+
    private void Install_Click(object sender, RoutedEventArgs e)
    {
+      if (!ConfirmEacRisk("Install the mod"))
+         return;
       try
       {
          int copied = CreateInstaller().Install(Version);
@@ -319,6 +337,9 @@ public partial class MainWindow : Window
 
    private void Launch_Click(object sender, RoutedEventArgs e)
    {
+      // Only when the mod is in the game folder: launching the vanilla game with EAC is fine
+      if (CreateInstaller().IsInstalled && !ConfirmEacRisk("Launch the game with the mod"))
+         return;
       try
       {
          var target = GameLocator.LaunchTarget(GameFolder);

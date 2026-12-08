@@ -223,7 +223,7 @@
                                 <TextBlock x:Name="AboutVersion" Margin="0,0,0,8"/>
                                 <TextBlock TextWrapping="Wrap" Text="Replaces the game's temporal anti-aliasing with NVIDIA DLSS (DLAA and Super Resolution), with optional supersampling, sharpening and texture LOD bias."/>
                                 <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Warn}"
-                                           Text="The mod is injected through ReShade, so it only works with Easy Anti-Cheat disabled (single player). Do not use it online."/>
+                                           Text="The mod is injected through ReShade, so it only works with Easy Anti-Cheat disabled (single player). Never use it online: modified game files with Easy Anti-Cheat running may get your account banned."/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Card}">
