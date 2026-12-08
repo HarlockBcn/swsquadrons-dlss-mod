@@ -175,7 +175,7 @@
                                 <!-- VR (headset) -->
                                 <StackPanel x:Name="VrPanel">
                                     <TextBlock FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
-                                               Text="Playing in the game's VR mode (SteamVR, Virtual Desktop). DLSS outputs at the headset's recommended eye resolution, so there's no supersampling here."/>
+                                               Text="Playing in the game's VR mode (SteamVR, Virtual Desktop). DLSS outputs at the headset's recommended eye resolution x the resolution factor."/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="150"/>
@@ -183,6 +183,7 @@
                                             <ColumnDefinition Width="70"/>
                                         </Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
@@ -193,8 +194,14 @@
                                         <Slider Grid.Row="1" Grid.Column="1" x:Name="VrCustomScaleSlider" Minimum="33" Maximum="100" SmallChange="1" LargeChange="5"
                                                 TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,2" ValueChanged="Settings_Changed"/>
                                         <TextBlock Grid.Row="1" Grid.Column="2" x:Name="VrCustomScaleValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
+                                        <TextBlock Grid.Row="2" Text="Resolution factor" VerticalAlignment="Center" Margin="0,2"/>
+                                        <Slider Grid.Row="2" Grid.Column="1" x:Name="VrFactorSlider" Minimum="1" Maximum="3" SmallChange="0.1" LargeChange="0.5"
+                                                TickFrequency="0.1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,2" ValueChanged="Settings_Changed"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="2" x:Name="VrFactorValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                     </Grid>
                                     <TextBlock x:Name="VrModeHint" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="VrFactorHint" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
                                     <CheckBox x:Name="VrSkipMirrorCheck" Margin="0,8,0,0" Checked="Settings_Changed" Unchecked="Settings_Changed"
                                               Content="Skip the desktop mirror (Ctrl+Shift+M toggles it in game)"/>
                                     <TextBlock x:Name="VrMirrorNote" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap"/>

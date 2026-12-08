@@ -20,8 +20,10 @@ display afterwards). The **quality mode** is the DLSS ratio applied to that outp
 | 5 = Custom | `SWS_CustomRenderScale` | |
 | 6 = Off (native TAA) | 1.000 | this target keeps the game's TAA at 100% render scale; `SRUserType = 0` only when flat screen and VR are both Off |
 
-VR (`SWS_VRQualityMode`) has the same modes, with `SWS_VRCustomRenderScale` for Custom. Its ratio becomes the game's
-VR render scale directly: in VR the DLSS output is the headset's recommended eye size, without supersampling.
+VR (`SWS_VRQualityMode`) has the same modes, with `SWS_VRCustomRenderScale` for Custom. In VR the DLSS output is the
+headset's recommended eye size x `SWS_VRResolutionFactor` (per axis), so the game's VR render scale is
+**resolution factor x VR DLSS ratio** (Off: the factor alone, the game's TAA at that resolution). The add-on lowers the
+factor if needed so that the side-by-side texture (2 eyes wide) stays within D3D11's 16384 pixel limit.
 
 The ratios are at least 0.333, so DLSS never upscales more than 3x per axis. The render scale is applied at game start
 (profile) or from the game's own video menu; the add-on takes the render size it actually gets and outputs at
@@ -42,6 +44,7 @@ DLSS ratio, not the render cost. Not verified yet: the highest `ResolutionScale`
 | `SWS_SuperSampling` | float | 1.0 - 3.0 in 0.1 steps, default 1.0 | add-on (live) + configurator |
 | `SWS_VRQualityMode` | int | same values as `SWS_QualityMode`, default 0 | the add-on only reads 6 = Off (VR eyes keep the native TAA); otherwise configurator only (in VR the add-on targets the headset's recommended eye size and upscales from whatever the game renders) |
 | `SWS_VRCustomRenderScale` | float | 0.33 - 1.0, default 1.0 (VR render scale of the VR Custom mode) | configurator only |
+| `SWS_VRResolutionFactor` | float | 1.0 - 3.0 in 0.1 steps, default 1.0 (per axis: DLSS's VR output = recommended eye size x factor) | add-on (read at start) + configurator |
 | `SWS_Sharpness` | float | 0.0 - 2.0, default 1.0 (RCAS after DLSS, 0 = off) | implemented |
 | `SWS_LodBias` | float | -2.0 - 0.0, default -1.0 (texture mip LOD bias while DLSS runs, added to log2(render/output)) | implemented |
 | `SWS_AutoExposure` | int | 0 / 1, default 1 | implemented |
@@ -57,8 +60,8 @@ Edit it byte-preserving (read/write with Latin-1 / code page 28591), only while 
 - `GstRender.EnableDx12 0` (the mod is DX11 only)
 - `GstRender.EnableDynamicResolution 0` (not exposed in the PC options menu; dynamic resolution makes the TAA run below the output size)
 - `GstRender.ResolutionScale <supersampling x DLSS ratio>` (6 decimals, e.g. `0.667000`; above 1.0 with supersampling)
-- `GstRender.ResolutionScaleVR <VR DLSS ratio>` (the game's VR render scale, relative to the runtime's recommended eye size)
-- A target that is Off gets 100% (`1.000000`).
+- `GstRender.ResolutionScaleVR <VR resolution factor x VR DLSS ratio>` (the game's VR render scale, relative to the runtime's recommended eye size; above 1.0 with the factor)
+- A target that is Off gets 100% (`1.000000`), times the resolution factor in VR. Not verified yet: the highest `ResolutionScaleVR` the game accepts.
 
 Display card (written to the profile and to the keys `BootOptions`, in the same folder, already has):
 - `GstRender.FullscreenScreen <n>`: the monitor, as the DXGI output index of the first GPU (assumed to be the game's numbering; to verify in game)

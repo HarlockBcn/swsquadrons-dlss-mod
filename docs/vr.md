@@ -146,8 +146,14 @@ TAA, upstream of the runtime.
   the configurator's VR section and the README.
 - "Skip mirror" (`SWS_VRSkipMirror`, default off, all builds; Ctrl+Shift+M or the panel, saved): longer test pending
   (input/HOTAS, loading screens, OpenVR restarts). The panel only updates in the window while the mirror is shown.
-- ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`). Optional later:
-  a VR supersampling factor (target = recommended x factor).
+- ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`).
+- VR resolution factor (`SWS_VRResolutionFactor`, 2026-12-08, untested in game): DLSS's VR target = recommended eye size x
+  factor (per axis, 1.0-3.0, lowered to keep the side-by-side texture within 16384 wide), read at start; the configurator
+  writes `ResolutionScaleVR` = factor x ratio (Off: the factor, native supersampling by the game). Virtual Desktop can only
+  raise its resolution in VDXR (OpenXR), not through SteamVR, hence the factor. To verify: whether the game accepts
+  `ResolutionScaleVR` above 1.0 (if it clamps, DLAA/Off with a factor render at 1.0 and DLSS upscales instead; Off stays
+  at 1.0), the compositor/Virtual Desktop taking larger submitted eyes, memory at high factors. Diagnostics: the `VR
+  target` line shows recommended x factor; the panel shows it too.
 - User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);
   set the monitor's refresh rate at or above the headset's (the mirror window paces the game); prefer preset K (M costs
   ~3x in VR).

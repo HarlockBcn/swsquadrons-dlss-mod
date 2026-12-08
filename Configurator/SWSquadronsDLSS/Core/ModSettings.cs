@@ -23,6 +23,7 @@ public sealed class ModSettings
 {
    public const string Section = "Luma";
    public const float MaxSuperSamplingFactor = 3.0f;
+   public const float MaxVrResolutionFactor = 3.0f;
 
    // Core (Luma Framework)
    public const string KeySrUserType = "SRUserType";
@@ -33,6 +34,7 @@ public sealed class ModSettings
    public const string KeySuperSampling = "SWS_SuperSampling";
    public const string KeyVrQualityMode = "SWS_VRQualityMode";
    public const string KeyVrCustomRenderScale = "SWS_VRCustomRenderScale";
+   public const string KeyVrResolutionFactor = "SWS_VRResolutionFactor";
    public const string KeySharpness = "SWS_Sharpness";
    public const string KeyLodBias = "SWS_LodBias";
    public const string KeyAutoExposure = "SWS_AutoExposure";
@@ -64,6 +66,11 @@ public sealed class ModSettings
    public QualityMode VrMode { get; set; } = QualityMode.DLAA;
    public float CustomRenderScale { get; set; } = 1.0f;
    public float VrCustomRenderScale { get; set; } = 1.0f;
+   /// <summary>
+   /// VR resolution factor (per axis): DLSS's VR output is the headset's recommended eye resolution x this factor, and the
+   /// game's VR render scale is factor x the VR mode's ratio. With VR Off the game renders natively at the factor.
+   /// </summary>
+   public float VrResolutionFactor { get; set; } = 1.0f;
    public float SuperSampling { get; set; } = 1.0f;
    public int Preset { get; set; } = 11;
    public float Sharpness { get; set; } = 1.0f;
@@ -97,8 +104,11 @@ public sealed class ModSettings
 
    public float MaxSuperSampling => MaxSuperSamplingFactor;
 
-   /// <summary>The game's VR render scale (relative to the headset's recommended eye resolution): the VR mode's DLSS ratio.</summary>
-   public float GameVrResolutionScale => MathF.Round(RenderScaleFor(VrMode, VrCustomRenderScale), 4);
+   /// <summary>
+   /// The game's VR render scale (relative to the headset's recommended eye resolution): resolution factor x the VR mode's
+   /// DLSS ratio (Off: the factor alone, the game's TAA at that resolution).
+   /// </summary>
+   public float GameVrResolutionScale => MathF.Round(VrResolutionFactor * RenderScaleFor(VrMode, VrCustomRenderScale), 4);
 
    /// <summary>DLSS is used somewhere (flat screen or VR): the upscaler stays selected, each Off target keeps the game's TAA.</summary>
    public bool AnyDlss => Mode != QualityMode.Off || VrMode != QualityMode.Off;
@@ -108,6 +118,7 @@ public sealed class ModSettings
       CustomRenderScale = Math.Clamp(CustomRenderScale, 0.33f, 1.0f);
       VrCustomRenderScale = Math.Clamp(VrCustomRenderScale, 0.33f, 1.0f);
       SuperSampling = MathF.Round(Math.Clamp(SuperSampling, 1.0f, MathF.Max(1.0f, MaxSuperSampling)) * 10f) / 10f;
+      VrResolutionFactor = MathF.Round(Math.Clamp(VrResolutionFactor, 1.0f, MaxVrResolutionFactor) * 10f) / 10f;
       Sharpness = Math.Clamp(Sharpness, 0f, 2f);
       LodBias = Math.Clamp(LodBias, -2f, 0f);
       if (Mode < QualityMode.DLAA || Mode > QualityMode.Off)
@@ -136,6 +147,7 @@ public sealed class ModSettings
          s.Mode = s.VrMode = QualityMode.Off;
       s.CustomRenderScale = ParseFloat(ini.Get(Section, KeyCustomRenderScale), s.CustomRenderScale);
       s.VrCustomRenderScale = ParseFloat(ini.Get(Section, KeyVrCustomRenderScale), s.VrCustomRenderScale);
+      s.VrResolutionFactor = ParseFloat(ini.Get(Section, KeyVrResolutionFactor), s.VrResolutionFactor);
       s.SuperSampling = ParseFloat(ini.Get(Section, KeySuperSampling), s.SuperSampling);
       s.Preset = ParseInt(ini.Get(Section, KeyDlssPreset), s.Preset);
       s.Sharpness = ParseFloat(ini.Get(Section, KeySharpness), s.Sharpness);
@@ -155,6 +167,7 @@ public sealed class ModSettings
       ini.Set(Section, KeySuperSampling, F(SuperSampling));
       ini.Set(Section, KeyVrQualityMode, ((int)VrMode).ToString(CultureInfo.InvariantCulture));
       ini.Set(Section, KeyVrCustomRenderScale, F(VrCustomRenderScale));
+      ini.Set(Section, KeyVrResolutionFactor, F(VrResolutionFactor));
       ini.Set(Section, KeyDlssPreset, Preset.ToString(CultureInfo.InvariantCulture));
       ini.Set(Section, KeySharpness, F(Sharpness));
       ini.Set(Section, KeyLodBias, F(LodBias));
@@ -167,8 +180,8 @@ public sealed class ModSettings
    }
 
    /// <summary>
-   /// The game profile values the mod needs, plus each target's render scale: flat = supersampling x DLSS ratio, VR = the VR
-   /// mode's DLSS ratio, and 100% for a target that is Off (the game's TAA at native resolution).
+   /// The game profile values the mod needs, plus each target's render scale: flat = supersampling x DLSS ratio (100% when
+   /// Off), VR = resolution factor x the VR mode's DLSS ratio (the factor alone when Off).
    /// </summary>
    public void ApplyToProfile(GameProfile profile)
    {

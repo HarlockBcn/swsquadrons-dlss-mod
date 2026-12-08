@@ -513,6 +513,7 @@ public partial class MainWindow : Window
       VrModeCombo.SelectedIndex = (int)_settings.VrMode;
       CustomScaleSlider.Value = Math.Round(_settings.CustomRenderScale * 100);
       VrCustomScaleSlider.Value = Math.Round(_settings.VrCustomRenderScale * 100);
+      VrFactorSlider.Value = _settings.VrResolutionFactor;
       SuperSamplingSlider.Maximum = Math.Max(1.0, _settings.MaxSuperSampling);
       SuperSamplingSlider.Value = _settings.SuperSampling;
       PresetCombo.SelectedIndex = Math.Max(0, Array.FindIndex(ModSettings.Presets, p => p.Value == _settings.Preset));
@@ -533,6 +534,7 @@ public partial class MainWindow : Window
          _settings.VrMode = (QualityMode)VrModeCombo.SelectedIndex;
       _settings.CustomRenderScale = (float)(CustomScaleSlider.Value / 100.0);
       _settings.VrCustomRenderScale = (float)(VrCustomScaleSlider.Value / 100.0);
+      _settings.VrResolutionFactor = (float)VrFactorSlider.Value;
       _settings.SuperSampling = (float)SuperSamplingSlider.Value;
       if (PresetCombo.SelectedIndex >= 0)
          _settings.Preset = ModSettings.Presets[PresetCombo.SelectedIndex].Value;
@@ -603,11 +605,19 @@ public partial class MainWindow : Window
          ? $"  With supersampling the game renders at {s.GameResolutionScale * 100:0.#}% of the display resolution." : "");
       if (off)
          ModeHint.Text = "DLSS is disabled on the flat screen: the game uses its own anti-aliasing at 100% render scale.";
+      string factorText = s.VrResolutionFactor.ToString("0.0", CultureInfo.InvariantCulture);
+      VrFactorValue.Text = s.VrResolutionFactor <= 1.0f ? "Off" : $"{factorText}x";
+      bool vrDlaa = MathF.Abs(s.GameVrResolutionScale - s.VrResolutionFactor) < 0.001f;
+      string vrTarget = s.VrResolutionFactor > 1.0f ? $"{factorText}x the headset's recommended resolution" : "the headset's recommended resolution";
       VrModeHint.Text = vrOff
-         ? "DLSS is disabled in VR: the game uses its own anti-aliasing at 100% VR resolution scale."
+         ? $"DLSS is disabled in VR: the game uses its own anti-aliasing at {s.GameVrResolutionScale * 100:0.#}% VR resolution scale."
          : $"The game renders each eye at {s.GameVrResolutionScale * 100:0.#}% of the headset's recommended resolution (its VR resolution scale)"
-           + (s.GameVrResolutionScale >= 0.999f ? " with DLSS anti-aliasing." : " and DLSS upscales it back to that resolution.")
+           + (vrDlaa ? " with DLSS anti-aliasing." : $" and DLSS upscales it to {vrTarget}.")
            + " Preset K suits VR; M costs about three times more.";
+      // Per axis: pixels and GPU cost grow with its square
+      VrFactorHint.Text = s.VrResolutionFactor <= 1.0f
+         ? "Resolution factor: multiplies the resolution the VR runtime asks for (for example Virtual Desktop's, which can't be raised through SteamVR). Per axis, from 1.1x to 3.0x."
+         : $"Each eye is {factorText}x wider and taller than the VR runtime's recommended resolution ({s.VrResolutionFactor * s.VrResolutionFactor:0.#}x the pixels, and about as much GPU time for DLSS and the game's per-pixel work). The headset's runtime scales it back down. Limited in game so both eyes fit in one 16384 pixel wide texture.";
       // The game's desktop window (a mirror of the headset) paces VR to the monitor unless the add-on skips it
       int hz = MonitorRefreshRate();
       string monitorHz = hz > 0 ? $"{hz} Hz" : "the monitor's refresh rate";

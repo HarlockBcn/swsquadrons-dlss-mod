@@ -11,8 +11,10 @@
 - VR section note: keep the game's window (the mirror) in focus, or the game may not work properly.
 - VR: "Skip the desktop mirror" option (off by default), with a note on what it does: skipped, VR runs at the headset's refresh rate; not skipped, VR is limited to the monitor's refresh rate.
 - The render scale slider only shows in Custom mode.
+- VR: resolution factor slider (1.0x-3.0x per axis); the game's VR render scale becomes factor x the mode's ratio (Off: the factor).
 
 ### Mod
+- VR resolution factor (`SWS_VRResolutionFactor`, 1.0x-3.0x per axis, configurator): DLSS's VR output is the headset's recommended eye resolution x the factor, for runtimes that can't raise their own (Virtual Desktop through SteamVR). The in-game panel shows the resulting per-eye resolution.
 - Flat screen or VR can be left on the game's TAA on their own (`SWS_QualityMode` / `SWS_VRQualityMode` = 6).
 - The in-game panel labels supersampling as flat screen only.
 - VR: "skip mirror" option (`SWS_VRSkipMirror`, off by default): the game's desktop window (a mirror of the headset) isn't presented while in VR, so the monitor's refresh rate no longer caps VR (60 -> 90 fps measured with a 60 Hz monitor and a 90 Hz headset). The window keeps its last image; Ctrl+Shift+M (or the panel) toggles it in game.
