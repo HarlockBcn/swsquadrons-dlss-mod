@@ -61,10 +61,10 @@ public sealed class ModSettings
    public static float RenderScaleFor(QualityMode mode, float custom) => mode switch
    {
       QualityMode.DLAA => 1.0f,
-      QualityMode.Quality => 0.667f,
+      QualityMode.Quality => 2.0f / 3.0f,
       QualityMode.Balanced => 0.58f,
       QualityMode.Performance => 0.5f,
-      QualityMode.UltraPerformance => 0.333f,
+      QualityMode.UltraPerformance => 1.0f / 3.0f,
       QualityMode.Custom => Math.Clamp(custom, 0.33f, 1.0f),
       _ => 1.0f,
    };
@@ -76,7 +76,8 @@ public sealed class ModSettings
    /// The game's render scale (relative to the display): the DLSS output is display x supersampling and the quality mode
    /// applies to it, so render = display x supersampling x ratio. Above 1.0 with supersampling.
    /// </summary>
-   public float GameResolutionScale => (Mode == QualityMode.Off ? 1.0f : SuperSampling) * DlssRatio;
+   // Rounded so exact products stay exact (1.5 x 2/3 = 1.0000, not a 1921 px wide render)
+   public float GameResolutionScale => MathF.Round((Mode == QualityMode.Off ? 1.0f : SuperSampling) * DlssRatio, 4);
 
    public float MaxSuperSampling => MaxSuperSamplingFactor;
 
