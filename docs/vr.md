@@ -95,6 +95,16 @@ TAA, upstream of the runtime.
   eye, 2 second averages: preset K ~1.7-2.0 ms (frame rate stays at 60), M ~5.8 ms (up to ~7.6 ms; frame rate drops
   to ~48, momentarily ~40), E (CNN) ~0.95 ms (60). Without DLSS: 60, with the same occasional one-off dips (the game's).
   Preset M is about 3x K at this size: K is the quality choice for VR DLAA, E the cheap one.
+- Whole frame GPU time (2026-12-08, all builds: panel; development builds: `GPU frame` line in every `SWS_VRDiag.txt`
+  window): timestamps at the frame's first draw/dispatch (the game records everything on the immediate context) and at
+  the present, read back with the DLSS ones. It leaves out the wait between frames (the window present, OpenVR's
+  pacing) but includes GPU idle gaps inside the frame (CPU bound) and VR compositor preemption. It compares settings
+  when both reach the headset's frame rate (same fps, different headroom). `SWS_VRDiag.txt` of the previous session is
+  kept as `SWS_VRDiag_prev.txt` (moved when the new session writes its first line).
+- DLSS Quality 67% in VR (2026-12-08, Virtual Desktop 90 Hz, render 1952x1960 -> 2928x2936 per eye, preset K): DLSS
+  ~1.55-1.6 ms per eye; 60 fps until skip mirror was turned on (monitor 60 Hz), then 88.5-90. The user saw it slightly
+  worse than DLSS off at 100% in Virtual Desktop's overlay; that session's log was overwritten, so the GPU frame time
+  above was added to compare the two.
 - The second eye's measurement sometimes jumps to 6-7 ms for 10-20 s stretches while the first eye stays steady (also
   with E, whose real cost is ~1 ms): likely the VR compositor (72 Hz, high priority) preempting the GPU inside that
   timestamp window, as the frame rate doesn't change. Read the first eye's figure as DLSS's cost.

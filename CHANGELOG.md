@@ -16,6 +16,7 @@
 - Flat screen or VR can be left on the game's TAA on their own (`SWS_QualityMode` / `SWS_VRQualityMode` = 6).
 - The in-game panel labels supersampling as flat screen only.
 - VR: "skip mirror" option (`SWS_VRSkipMirror`, off by default): the game's desktop window (a mirror of the headset) isn't presented while in VR, so the monitor's refresh rate no longer caps VR (60 -> 90 fps measured with a 60 Hz monitor and a 90 Hz headset). The window keeps its last image; Ctrl+Shift+M (or the panel) toggles it in game.
+- The in-game panel shows the GPU time of the whole frame (first draw to present), with or without DLSS, to compare settings in the same scene.
 
 ## [0.1.0] - 2026-12-08
 First release.
