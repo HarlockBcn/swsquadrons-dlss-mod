@@ -71,6 +71,18 @@ TAA, upstream of the runtime.
   image, and the draws into the game's eye image after it (the UI) again into ours. Without DLSS that frame the
   composition stretches the game's own eye images.
 
+- VR's UI (`PS 1C01D3DF`, menus and HUD on a cylinder) positions itself from `SV_Position x g_invTexSizeX/Y` (cb0
+  offsets 44/48, the render size): re-run at the target size it came out scaled (first test: VR "looked wrong" with
+  DLSS, fine without). Its constants are read (CB ring or an on-demand shadow of the small DISCARD-mapped CB) and
+  re-bound with the target size's inverse texel size; unreadable constants or any other draw into the eye image leave
+  that eye to the game's image for the frame. The tonemap (`VS ABF28E74`) and composition (`VS CA6A2703`) vertex
+  shaders map pixel positions with `invPixelSize` (the game's sizes) to NDC, so a scaled viewport is enough for them.
+- Verified 2026-12-08 (target 3072x3264, render 2048x2176, preset K): every frame 2 DLSS upscales, 2 tonemaps, 2 UI
+  draws, 2 compositions with our eye images, no fallbacks, in the pause menu, in flight and in the main menu. DLSS
+  ~1.8 ms per eye. 72 fps steady in stretches with the monitor at 75 Hz (60 where the monitor was at 60 Hz).
+- Post-TAA draws in flight reach 20 per eye, each followed by a full copy of the scene (render size): a candidate
+  optimization (copy once, before the bloom chain).
+
 ## Frame rate and timing
 - The mod measures its DLSS work (DLSS + the RCAS copy) per eye with GPU timestamps (ring of 6 frames, read back
   without waiting): average in the panel, average and maximum per 2 second window in `SWS_VRDiag.txt`.
