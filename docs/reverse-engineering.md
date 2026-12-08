@@ -61,3 +61,9 @@ Scale may exceed 100%):
   target is downsampled by the same replaced final pass. Unknown final permutations there are left to the game (its own
   resample), not latched as unsupported.
 - The mip LOD bias uses DLSS's output size (log2(render / DLSS output) + `SWS_LodBias`).
+- Windowed mode: the final pass is a pixel shader draw into the swapchain (`VS FA088C75 PS 500ABCFD`, resample SDR, with an
+  optional 3D display mapping LUT on t9 behind dynamic branch flag 2), replaced by the shader's `main_ps` entry point.
+- Fullscreen: the game creates an fp16 swapchain (even with Windows HDR off) and asks for exclusive fullscreen. Luma's
+  default flip model + fullscreen block made it quit at boot, so the module leaves the swapchain vanilla
+  (`DISABLE_SWAPCHAIN_FLIP_MODEL`, `prevent_fullscreen_state = false`).
+- Verified 2026-12-08: fullscreen 1.5x Quality and 2.0x DLAA, windowed 1.5x Quality.
