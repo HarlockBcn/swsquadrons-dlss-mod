@@ -597,14 +597,14 @@ public partial class MainWindow : Window
       var (dw, dh) = DisplayResolution();
       if (off)
       {
-         ResolutionChain.Text = $"Game TAA at {dw}×{dh}";
+         ResolutionChain.Text = $"In flat-screen mode: game TAA at {dw}×{dh}";
          return;
       }
       int rw = (int)Math.Round(dw * s.GameResolutionScale), rh = (int)Math.Round(dh * s.GameResolutionScale);
       int ow = (int)Math.Round(dw * s.SuperSampling), oh = (int)Math.Round(dh * s.SuperSampling);
       ResolutionChain.Text = s.SuperSampling > 1.0f
-         ? $"Render {rw}×{rh}  →  DLSS {ow}×{oh}  →  downsampled to {dw}×{dh}"
-         : $"Render {rw}×{rh}  →  DLSS {dw}×{dh}";
+         ? $"In flat-screen mode: render {rw}×{rh}  →  DLSS {ow}×{oh}  →  downsampled to {dw}×{dh}"
+         : $"In flat-screen mode: render {rw}×{rh}  →  DLSS {dw}×{dh}";
    }
 
    private void Save_Click(object sender, RoutedEventArgs e) => SaveSettings(showMessage: true);

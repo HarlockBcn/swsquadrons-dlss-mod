@@ -104,6 +104,34 @@
                     <StackPanel>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Display"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock x:Name="MonitorLabel" Text="Monitor" VerticalAlignment="Center" Margin="0,2"/>
+                                    <ComboBox Grid.Column="1" x:Name="MonitorCombo" Margin="0,2" SelectionChanged="Monitor_Changed"/>
+
+                                    <TextBlock Grid.Row="1" Text="Window mode" VerticalAlignment="Center" Margin="0,2"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="WindowModeCombo" Margin="0,2" SelectionChanged="Display_Changed"/>
+
+                                    <TextBlock Grid.Row="2" x:Name="FullscreenModeLabel" Text="Fullscreen resolution" VerticalAlignment="Center" Margin="0,2"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="FullscreenModeCombo" Margin="0,2" SelectionChanged="Display_Changed"/>
+                                </Grid>
+                                <TextBlock x:Name="DisplayHint" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="DisplayWarning" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
                                 <DockPanel Margin="0,0,0,6">
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <RadioButton x:Name="FlatTab" GroupName="QualityTarget" Style="{StaticResource SegmentButton}" Content="Flat screen" Margin="0,0,4,0" Checked="QualityTarget_Checked"/>
@@ -163,34 +191,6 @@
                                 <TextBlock x:Name="VrMonitorNote" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap"
                                            Text="Set the monitor's refresh rate at or above the headset's: the game's desktop window paces VR (a 60 Hz monitor caps VR at 60 fps)."/>
                                 </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource SectionTitle}" Text="Display"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="150"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="70"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock x:Name="MonitorLabel" Text="Monitor" VerticalAlignment="Center" Margin="0,2"/>
-                                    <ComboBox Grid.Column="1" x:Name="MonitorCombo" Margin="0,2" SelectionChanged="Monitor_Changed"/>
-
-                                    <TextBlock Grid.Row="1" Text="Window mode" VerticalAlignment="Center" Margin="0,2"/>
-                                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="WindowModeCombo" Margin="0,2" SelectionChanged="Display_Changed"/>
-
-                                    <TextBlock Grid.Row="2" x:Name="FullscreenModeLabel" Text="Fullscreen resolution" VerticalAlignment="Center" Margin="0,2"/>
-                                    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="FullscreenModeCombo" Margin="0,2" SelectionChanged="Display_Changed"/>
-                                </Grid>
-                                <TextBlock x:Name="DisplayHint" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="DisplayWarning" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap" Visibility="Collapsed"/>
                             </StackPanel>
                         </Border>
 
