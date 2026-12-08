@@ -7,6 +7,8 @@
 - VR (OpenVR: SteamVR, Virtual Desktop): DLSS per eye. VR is recognized from the game's own rendering (two eye views per frame), independently of ReShade's VR hook.
 - VR DLAA at 100% VR resolution scale, and DLSS upscaling per eye below it: each eye is upscaled to the headset's recommended eye resolution, with the game's tonemap and UI re-run at that size, and the texture the game submits to the headset created at that size.
 - Configurator: VR quality mode (writes the game's VR resolution scale, `GstRender.ResolutionScaleVR`) with VR notes.
+- Configurator: the DLSS quality card switches between Flat screen and VR (VR by default); the Image settings apply to both.
+- Configurator: "How to play without Easy Anti-Cheat" steps in About (single player only).
 - DLSS GPU time per frame (per eye in VR) in the panel's status.
 - Development builds: VR and frame pacing diagnostics (`SWS_VRDiag.txt`), frame log hotkey (Ctrl+Shift+L).
 
@@ -16,6 +18,7 @@
 ### Changed
 - Upscaling takes a single post-TAA snapshot per view instead of one copy per post-TAA draw.
 - README: VR notes (select DLSS before VR, monitor refresh rate, preset).
+- Configurator: the mod status says when the ModFiles folder is missing next to the configurator, instead of pointing to a disabled button.
 
 ## [0.1.1] - 2026-12-08
 ### Changed
