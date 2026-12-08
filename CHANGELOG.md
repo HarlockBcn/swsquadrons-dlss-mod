@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-08
 ### Added
 - DLSS DLAA replacing the game's TAA (DX11), with live settings in the ReShade overlay (Luma tab).
 - DLSS preset selection (Luma core), RCAS sharpness (0-2), texture LOD bias, DLSS auto exposure.
@@ -8,3 +10,10 @@
 - Works fullscreen and windowed (padded / mismatched render targets).
 - DLSS upscaling driven by the game's Resolution Scale (67% Quality, 58% Balanced, 50% Performance, 33% Ultra Performance), SDR and scRGB (fp16) output.
 - Frame logger and upscaling debug views for development.
+- Supersampling (1.0x-3.0x): DLSS outputs at display x factor and the final pass downsamples to the display (Catmull-Rom); live slider in the in-game panel.
+- Windows configurator: install/uninstall with backups, game detection, status checks, all DLSS settings (writes the game's Resolution Scale = supersampling x quality ratio), launch button, update checker/installer from GitHub Releases.
+
+### Fixed
+- Upscaling/supersampling in windowed mode (the game's final pass is a pixel shader there).
+- The game quitting at boot in fullscreen (the swapchain is now left exactly as the game creates it).
+- ReShade's startup banner staying on screen (the configurator marks its tutorial as done).
