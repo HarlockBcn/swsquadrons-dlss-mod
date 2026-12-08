@@ -229,11 +229,13 @@ public partial class MainWindow : Window
       {
          var installed = installer.InstalledVersion;
          bool outdated = installed != null && Updater.ParseVersion(installed) is { } v && v < Updater.CurrentVersion;
-         SetLine(StatusMod, installed == null ? "Installed" : outdated ? $"Installed v{installed} — v{Version} available, press Update" : $"Installed v{installed}",
+         // "Update / Repair" installs the mod files shipped next to this exe (the release zip's ModFiles folder)
+         string action = installer.HasModFiles ? "press Update / Repair" : "the ModFiles folder isn't next to the configurator (extract the whole release zip)";
+         SetLine(StatusMod, installed == null ? "Installed" : outdated ? $"Installed v{installed} — v{Version} available, {action}" : $"Installed v{installed}",
             outdated ? "Warn" : "Good");
       }
       else
-         SetLine(StatusMod, "Not installed", "Warn");
+         SetLine(StatusMod, installer.HasModFiles ? "Not installed" : "Not installed — the ModFiles folder isn't next to the configurator (extract the whole release zip)", "Warn");
 
       var dlss = hasGame ? SystemInfo.GetFileVersion(System.IO.Path.Combine(GameFolder, "nvngx_dlss.dll")) : null;
       SetLine(StatusDlss, dlss != null ? $"nvngx_dlss.dll {dlss}" : "Not installed", dlss != null ? "Good" : "Muted");
