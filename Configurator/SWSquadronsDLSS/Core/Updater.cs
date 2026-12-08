@@ -19,7 +19,7 @@ public sealed record ReleaseInfo(Version Version, string Tag, string Notes, stri
 public static class Updater
 {
    public const string Owner = "HarlockBcn";
-   public const string Repository = "swsquadrons_dlss_mod";
+   public const string Repository = "swsquadrons-dlss-mod";
    public static string ApiUrl => $"https://api.github.com/repos/{Owner}/{Repository}/releases/latest";
    public static string ReleasesPage => $"https://github.com/{Owner}/{Repository}/releases";
 

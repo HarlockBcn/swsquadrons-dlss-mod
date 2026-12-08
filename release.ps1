@@ -135,5 +135,5 @@ $notes = if ($match.Success) { $match.Groups[1].Value.Trim() } else { "Release $
 $notes += "`n`n**Install:** unzip, run ``SWSquadronsDLSS.exe`` and press **Install** (game closed). Requires an NVIDIA RTX GPU and the game in DX11 mode with Easy Anti-Cheat disabled (no online multiplayer)."
 $notesFile = Join-Path $dist "$name.notes.md"
 [IO.File]::WriteAllText($notesFile, $notes)
-Invoke-Checked { gh release create $tag $zip $sha --repo HarlockBcn/swsquadrons_dlss_mod --title "Star Wars Squadrons DLSS Mod $tag" --notes-file $notesFile } 'GitHub release'
+Invoke-Checked { gh release create $tag $zip $sha --repo HarlockBcn/swsquadrons-dlss-mod --title "Star Wars Squadrons DLSS Mod $tag" --notes-file $notesFile } 'GitHub release'
 Write-Host "Released $tag" -ForegroundColor Green
