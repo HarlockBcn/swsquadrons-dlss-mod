@@ -154,6 +154,14 @@ TAA, upstream of the runtime.
   `ResolutionScaleVR` above 1.0 (if it clamps, DLAA/Off with a factor render at 1.0 and DLSS upscales instead; Off stays
   at 1.0), the compositor/Virtual Desktop taking larger submitted eyes, memory at high factors. Diagnostics: the `VR
   target` line shows recommended x factor; the panel shows it too.
+- First run 2026-12-08 (factor 1.2, Quality, preset K, Virtual Desktop 90 Hz, skip mirror): works. Target 3514x3523
+  (2928x2936 x 1.2), game render 2344x2352 (`ResolutionScaleVR` 0.8), side-by-side enlarged 4688x2352 -> 7028x3523, no
+  fallbacks. DLSS 2.23 ms per eye, GPU frame 10.6 ms avg (12.0 max window), 78.9 fps avg: GPU bound below 90.
+- Startup crash seen 5 times on 2026-12-08 (13:15, 13:57, 15:00, 15:18 x2), also once without the add-on loaded (13:15):
+  the game raises `0x887A0020` (DXGI_ERROR_DRIVER_INTERNAL_ERROR) ~17 s after start; ReShade logs `Failed to create empty
+  texture resource!` right after the window swapchain (1280x720) is created, so the device is already failing then. No
+  SteamVR client loaded in those dumps, but the next launch (also without SteamVR open) worked. Intermittent, cause
+  unknown; the game's dumps are in `Documents\STAR WARS Squadrons\CrashDumps`.
 - User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);
   set the monitor's refresh rate at or above the headset's (the mirror window paces the game); prefer preset K (M costs
   ~3x in VR).
