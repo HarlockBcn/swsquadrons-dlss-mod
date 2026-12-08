@@ -8,13 +8,13 @@
 - One "DLSS settings" card (Display first) with a Flat screen / VR switch: each shows only its own options (mode, render scale, supersampling for flat screen; VR mode and the mirror option for VR), followed by the options for both (preset, sharpness, LOD bias, auto exposure).
 - VR gets the same modes as flat screen: Custom (its own render scale) and Off. Off now applies to its own target only: flat screen or VR can keep the game's TAA while the other uses DLSS.
 - Off sets that target's render scale back to 100% (before, the game kept the scale of the previous mode, e.g. VR at 67% after Quality).
-- VR: "Skip the desktop mirror" option (on by default), with a note on what it does: skipped, VR runs at the headset's refresh rate; not skipped, VR is limited to the monitor's refresh rate.
+- VR: "Skip the desktop mirror" option (off by default), with a note on what it does: skipped, VR runs at the headset's refresh rate; not skipped, VR is limited to the monitor's refresh rate.
 - The render scale slider only shows in Custom mode.
 
 ### Mod
 - Flat screen or VR can be left on the game's TAA on their own (`SWS_QualityMode` / `SWS_VRQualityMode` = 6).
 - The in-game panel labels supersampling as flat screen only.
-- VR: the game's desktop window (a mirror of the headset) is no longer presented while in VR (`SWS_VRSkipMirror`, on by default), so the monitor's refresh rate no longer caps VR (60 -> 90 fps measured with a 60 Hz monitor and a 90 Hz headset). The window keeps its last image; Ctrl+Shift+M (or the panel) toggles it in game.
+- VR: "skip mirror" option (`SWS_VRSkipMirror`, off by default): the game's desktop window (a mirror of the headset) isn't presented while in VR, so the monitor's refresh rate no longer caps VR (60 -> 90 fps measured with a 60 Hz monitor and a 90 Hz headset). The window keeps its last image; Ctrl+Shift+M (or the panel) toggles it in game.
 
 ## [0.1.0] - 2026-12-08
 First release.

@@ -72,7 +72,7 @@ public sealed class ModSettings
    /// <summary>
    /// VR: the game's desktop window (a mirror of the headset) isn't presented, so the monitor's refresh rate doesn't cap VR.
    /// </summary>
-   public bool VrSkipMirror { get; set; } = true;
+   public bool VrSkipMirror { get; set; } = false;
 
    public static float RenderScaleFor(QualityMode mode, float custom) => mode switch
    {
@@ -141,7 +141,7 @@ public sealed class ModSettings
       s.Sharpness = ParseFloat(ini.Get(Section, KeySharpness), s.Sharpness);
       s.LodBias = ParseFloat(ini.Get(Section, KeyLodBias), s.LodBias);
       s.AutoExposure = ParseInt(ini.Get(Section, KeyAutoExposure), 1) != 0;
-      s.VrSkipMirror = ParseInt(ini.Get(Section, KeyVrSkipMirror), 1) != 0;
+      s.VrSkipMirror = ParseInt(ini.Get(Section, KeyVrSkipMirror), 0) != 0;
       s.Clamp();
       return s;
    }

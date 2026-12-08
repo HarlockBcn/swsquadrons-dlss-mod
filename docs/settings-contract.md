@@ -45,7 +45,7 @@ DLSS ratio, not the render cost. Not verified yet: the highest `ResolutionScale`
 | `SWS_Sharpness` | float | 0.0 - 2.0, default 1.0 (RCAS after DLSS, 0 = off) | implemented |
 | `SWS_LodBias` | float | -2.0 - 0.0, default -1.0 (texture mip LOD bias while DLSS runs, added to log2(render/output)) | implemented |
 | `SWS_AutoExposure` | int | 0 / 1, default 1 | implemented |
-| `SWS_VRSkipMirror` | int | 0 / 1, default 1: in VR the game's desktop window (a mirror of the headset, paced to the monitor) isn't presented | add-on (live: panel and Ctrl+Shift+M, saved) + configurator |
+| `SWS_VRSkipMirror` | int | 0 / 1, default 0: in VR the game's desktop window (a mirror of the headset, paced to the monitor) isn't presented | add-on (live: panel and Ctrl+Shift+M, saved) + configurator |
 | `SWS_MVFlipX` / `SWS_MVFlipY` | int | 0 / 1, defaults 1 / 1 (calibration, advanced) | implemented |
 | `SWS_JitterFlipX` / `SWS_JitterFlipY` | int | 0 / 1, defaults 0 / 1 (calibration, advanced) | implemented |
 | `SWS_MVJittered` | int | 0 / 1, default 0 (calibration, advanced) | implemented |

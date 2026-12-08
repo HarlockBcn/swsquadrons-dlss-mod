@@ -126,7 +126,7 @@ TAA, upstream of the runtime.
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
 ## Pending
-- "Skip mirror" (`SWS_VRSkipMirror`, default on, all builds; Ctrl+Shift+M or the panel, saved): longer test pending
+- "Skip mirror" (`SWS_VRSkipMirror`, default off, all builds; Ctrl+Shift+M or the panel, saved): longer test pending
   (input/HOTAS, loading screens, OpenVR restarts). The panel only updates in the window while the mirror is shown.
 - ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`). Optional later:
   a VR supersampling factor (target = recommended x factor).
