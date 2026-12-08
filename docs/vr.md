@@ -82,7 +82,8 @@ TAA, upstream of the runtime.
   ~1.8 ms per eye. 72 fps steady in stretches with the monitor at 75 Hz (60 where the monitor was at 60 Hz).
 - Post-TAA draws in flight reach 20 per eye. The scene snapshot is taken once, right before the first draw/dispatch
   that isn't another draw into the same scene (or at the present), instead of a full copy after each draw (flat
-  upscaling uses the same path).
+  upscaling uses the same path). Verified 2026-12-08 in VR (Virtual Desktop 90 Hz) and in flat (1.5x Quality):
+  same image, lens flares and glows intact.
 
 ## Frame rate and timing
 - The mod measures its DLSS work (DLSS + the RCAS copy) per eye with GPU timestamps (ring of 6 frames, read back
