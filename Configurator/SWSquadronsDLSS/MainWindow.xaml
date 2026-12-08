@@ -104,7 +104,18 @@
                     <StackPanel>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource SectionTitle}" Text="DLSS quality"/>
+                                <DockPanel Margin="0,0,0,6">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <RadioButton x:Name="FlatTab" GroupName="QualityTarget" Style="{StaticResource SegmentButton}" Content="Flat screen" Margin="0,0,4,0" Checked="QualityTarget_Checked"/>
+                                        <RadioButton x:Name="VrTab" GroupName="QualityTarget" Style="{StaticResource SegmentButton}" Content="VR" IsChecked="True" Checked="QualityTarget_Checked"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="DLSS quality" VerticalAlignment="Center" Margin="0"/>
+                                </DockPanel>
+
+                                <!-- Flat screen (monitor) -->
+                                <StackPanel x:Name="FlatQualityPanel" Visibility="Collapsed">
+                                <TextBlock FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="Playing on the monitor. Supersampling and the resolutions shown here apply to flat-screen play only. Off disables DLSS everywhere (flat screen and VR)."/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="150"/>
@@ -112,8 +123,6 @@
                                         <ColumnDefinition Width="70"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
@@ -133,18 +142,35 @@
                                     <TextBlock Grid.Row="2" Grid.Column="2" x:Name="SuperSamplingValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                     <TextBlock Grid.Row="3" Grid.ColumnSpan="3" x:Name="ResolutionChain" Margin="0,4,0,0" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/>
-                                    <TextBlock Grid.Row="4" Grid.ColumnSpan="3" x:Name="ModeHint" Margin="0,4,0,8" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                </Grid>
+                                <TextBlock x:Name="ModeHint" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                </StackPanel>
 
-                                    <TextBlock Grid.Row="5" x:Name="VrModeLabel" Text="VR mode" VerticalAlignment="Center" Margin="0,2"/>
-                                    <ComboBox Grid.Row="5" Grid.Column="1" x:Name="VrModeCombo" Margin="0,2" SelectionChanged="Settings_Changed"/>
+                                <!-- VR (headset) -->
+                                <StackPanel x:Name="VrQualityPanel">
+                                <TextBlock FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="Playing in the game's VR mode (SteamVR, Virtual Desktop). DLSS outputs at the headset's recommended eye resolution, so there's no supersampling here."/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="VrModeLabel" Text="VR mode" VerticalAlignment="Center" Margin="0,2"/>
+                                    <ComboBox Grid.Column="1" x:Name="VrModeCombo" Margin="0,2" SelectionChanged="Settings_Changed"/>
                                 </Grid>
                                 <TextBlock x:Name="VrModeHint" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="VrMonitorNote" Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap"
+                                           Text="Set the monitor's refresh rate at or above the headset's: the game's desktop window paces VR (a 60 Hz monitor caps VR at 60 fps)."/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource SectionTitle}" Text="Image"/>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Image — flat screen and VR"/>
+                                <TextBlock FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="These settings apply to both flat-screen and VR play."/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="150"/>

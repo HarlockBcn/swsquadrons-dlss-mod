@@ -32,7 +32,7 @@ public partial class MainWindow : Window
       ("Performance — 50%", "Renders at half the resolution per axis. Recommended for 4K."),
       ("Ultra Performance — 33%", "Renders at 1/3 of the resolution per axis. For 8K or very weak GPUs."),
       ("Custom", "Choose the DLSS render scale yourself (33–100% of the DLSS output)."),
-      ("Off — game's own TAA", "The mod stays installed but DLSS is disabled: the game uses its own anti-aliasing."),
+      ("Off — game's own TAA", "The mod stays installed but DLSS is disabled, in flat screen and VR: the game uses its own anti-aliasing."),
    };
 
    public MainWindow()
@@ -398,6 +398,17 @@ public partial class MainWindow : Window
       UpdateSettingsLabels();
    }
 
+   // DLSS quality: one section at a time (flat screen or VR), so the Settings tab fits without scrolling
+   private void QualityTarget_Checked(object sender, RoutedEventArgs e)
+   {
+      // Also raised while the window is being built (the default selection), before the panels exist
+      if (FlatQualityPanel == null || VrQualityPanel == null)
+         return;
+      bool vr = VrTab.IsChecked == true;
+      FlatQualityPanel.Visibility = vr ? Visibility.Collapsed : Visibility.Visible;
+      VrQualityPanel.Visibility = vr ? Visibility.Visible : Visibility.Collapsed;
+   }
+
    private void Settings_Changed(object sender, RoutedEventArgs e)
    {
       if (_loading || ModeCombo.SelectedIndex < 0)
@@ -451,10 +462,11 @@ public partial class MainWindow : Window
       VrModeCombo.IsEnabled = !off;
       VrModeLabel.Opacity = off ? 0.5 : 1;
       VrModeHint.Text = off
-         ? "VR: DLSS is off, the game uses its own anti-aliasing."
-         : $"VR: DLSS outputs at the headset's recommended eye resolution (SteamVR / Virtual Desktop) and the game renders each eye at "
-           + $"{s.GameVrResolutionScale * 100:0.#}% of it (its VR resolution scale). Set the monitor's refresh rate at or above the headset's: "
-           + "the game's desktop window paces VR. Preset K suits VR; M costs about three times more.";
+         ? "DLSS is off (the flat-screen mode is Off): the game uses its own anti-aliasing in VR too."
+         : $"The game renders each eye at {s.GameVrResolutionScale * 100:0.#}% of the headset's recommended resolution (its VR resolution scale)"
+           + (s.VrMode == QualityMode.DLAA ? " with DLSS anti-aliasing." : " and DLSS upscales it back to that resolution.")
+           + " Preset K suits VR; M costs about three times more.";
+      VrMonitorNote.Visibility = off ? Visibility.Collapsed : Visibility.Visible;
 
       var (dw, dh) = DisplayResolution();
       if (off)
