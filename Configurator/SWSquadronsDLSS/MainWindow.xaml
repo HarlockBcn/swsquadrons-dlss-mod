@@ -198,6 +198,8 @@
                                     <CheckBox x:Name="VrSkipMirrorCheck" Margin="0,8,0,0" Checked="Settings_Changed" Unchecked="Settings_Changed"
                                               Content="Skip the desktop mirror (Ctrl+Shift+M toggles it in game)"/>
                                     <TextBlock x:Name="VrMirrorNote" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap"/>
+                                    <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap"
+                                               Text="Keep the game's window on the monitor (the mirror) in focus while playing in VR: if another window takes the focus, the game may not work properly (for example, it stops responding to the controls). Click the game's window to give it the focus back."/>
                                 </StackPanel>
 
                                 <!-- Both -->

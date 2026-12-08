@@ -17,6 +17,7 @@ The mod also works in the game's PC VR mode (OpenVR: SteamVR, Virtual Desktop an
 - **Select DLSS before entering VR** (the configurator does it when the flat-screen or VR mode isn't Off). Switching DLSS on later in a VR session only gives DLAA at the game's render resolution until the game is restarted.
 - **Skip the desktop mirror** (configurator VR section, off by default; **Ctrl+Shift+M** toggles it in game). The game presents its desktop window, a mirror of the headset, once per frame, and Windows paces that window to the monitor: with a 60 Hz monitor VR would be capped at 60 fps. Skipped, VR runs at the headset's refresh rate and the window keeps its last image. With the mirror shown, set your monitor's refresh rate at or above the headset's.
 - **Use a borderless window** for VR: with the game in exclusive fullscreen the headset showed only SteamVR's background.
+- **Keep the game's window (the mirror) in focus** while playing in VR: if another window takes the focus, the game may not work properly (e.g. it stops responding to the controls). Click the game's window to give it the focus back.
 - **Preset K** is the best fit for VR. Preset M costs about three times more at VR resolutions.
 - The in-game panel (Home key) works in the desktop window (shown again with Ctrl+Shift+M while the mirror is skipped); in the headset it depends on ReShade's VR support.
 

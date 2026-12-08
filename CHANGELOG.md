@@ -8,6 +8,7 @@
 - One "DLSS settings" card (Display first) with a Flat screen / VR switch: each shows only its own options (mode, render scale, supersampling for flat screen; VR mode and the mirror option for VR), followed by the options for both (preset, sharpness, LOD bias, auto exposure).
 - VR gets the same modes as flat screen: Custom (its own render scale) and Off. Off now applies to its own target only: flat screen or VR can keep the game's TAA while the other uses DLSS.
 - Off sets that target's render scale back to 100% (before, the game kept the scale of the previous mode, e.g. VR at 67% after Quality).
+- VR section note: keep the game's window (the mirror) in focus, or the game may not work properly.
 - VR: "Skip the desktop mirror" option (off by default), with a note on what it does: skipped, VR runs at the headset's refresh rate; not skipped, VR is limited to the monitor's refresh rate.
 - The render scale slider only shows in Custom mode.
 

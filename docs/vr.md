@@ -126,6 +126,8 @@ TAA, upstream of the runtime.
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
 ## Pending
+- The game's window (the mirror) must keep the focus in VR, or the game may stop working properly (controls): noted in
+  the configurator's VR section and the README.
 - "Skip mirror" (`SWS_VRSkipMirror`, default off, all builds; Ctrl+Shift+M or the panel, saved): longer test pending
   (input/HOTAS, loading screens, OpenVR restarts). The panel only updates in the window while the mirror is shown.
 - ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`). Optional later:
