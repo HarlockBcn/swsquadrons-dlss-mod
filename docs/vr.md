@@ -13,6 +13,24 @@ TAA, upstream of the runtime.
 - Phase 1 (diagnostics) collects the rest: TAA resolves per frame and their sizes, eye texture layout, the pass that
   writes the submitted eye textures, and whether the desktop mirror still presents every frame.
 
+## Phase 1 results (2026-12-08, SteamVR, RTX 4080 SUPER)
+- Eye render size 2916x2936 (ReShade's side-by-side 5832x2936), 60 frames/s: 2 TAA resolves per frame, both with
+  the same permutation (`CS 346192B3`) and the same area.
+- The eyes are rendered one after the other with shared textures: same depth (t0), velocity (t1) and resolved color
+  target (u3); each eye has its own history (t4/u4) and velocity magnitude (t2/u0). The scene color input (t3) may be
+  shared too. Both eyes get the same jitter in a frame. The two cameras are 0.065 apart (the IPD in metres).
+- Per eye after the TAA: `VS ECE610C8 PS 42D55524` copies the resolved scene into a new target (post-TAA pass), then
+  the bloom chain, then the same tonemap as in flat mode (`PS 9D6E1613`, 33^3 LUT) into a per-eye RGBA8 image, then
+  the UI (a 1920x1080 texture, `PS 1C01D3DF`) is drawn over it.
+- End of the frame: `VS CA6A2703 PS 153450C3` draws both eye images into the game's own 5832x2936 side-by-side
+  texture and the left eye into the desktop mirror (1280x720); the two submits use that texture with per-eye bounds.
+- The desktop window still presents once per frame (60/s), between the submits and the next frame's rendering.
+- ReShade's VR hook doesn't survive the game restarting OpenVR in the same session (`VR_ShutdownInternal` then
+  `VR_InitInternal2`): afterwards the game keeps rendering and submitting both eyes, but ReShade creates no VR swapchain
+  again (no VR presents, no overlay in the headset). VR must be detected without relying on it.
+- 30 s into VR, right after the automatic frame log, the game shut OpenVR down, resized its window to 1280x720 and
+  re-initialized OpenVR 30 s later (whether the capture's long frame caused it is unconfirmed).
+
 ## Phase 1 diagnostics build
 - While ReShade's VR swapchain exists, every TAA resolve is left to the game (no DLSS) and recorded.
 - `SWS_VRDiag.txt` (game folder, rewritten each session once VR starts): VR swapchain size, then every 2 seconds the
