@@ -200,13 +200,27 @@
                                                 TickFrequency="0.1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,2" ValueChanged="Settings_Changed"/>
                                         <TextBlock Grid.Row="2" Grid.Column="2" x:Name="VrFactorValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    <TextBlock x:Name="VrModeHint" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="VrFactorHint" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                    <Expander Margin="0,2,0,0" Foreground="{StaticResource Muted}">
+                                        <Expander.Header>
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="About the VR mode and resolution factor"/>
+                                        </Expander.Header>
+                                        <StackPanel Margin="20,2,0,0">
+                                            <TextBlock x:Name="VrModeHint" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="VrFactorHint" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Expander>
                                     <CheckBox x:Name="VrSkipMirrorCheck" Margin="0,8,0,0" Checked="Settings_Changed" Unchecked="Settings_Changed"
                                               Content="Skip the desktop mirror (Ctrl+Shift+M toggles it in game)"/>
-                                    <TextBlock x:Name="VrMirrorNote" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap"/>
-                                    <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap"
-                                               Text="Keep the game's window on the monitor (the mirror) in focus while playing in VR: if another window takes the focus, the game may not work properly (for example, it stops responding to the controls). Click the game's window to give it the focus back."/>
+                                    <Expander Margin="0,4,0,0" Foreground="{StaticResource Muted}">
+                                        <Expander.Header>
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="About the desktop mirror and window focus"/>
+                                        </Expander.Header>
+                                        <StackPanel Margin="20,2,0,0">
+                                            <TextBlock x:Name="VrMirrorNote" Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap"/>
+                                            <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Warn}" TextWrapping="Wrap"
+                                                       Text="Keep the game's window on the monitor (the mirror) in focus while playing in VR: if another window takes the focus, the game may not work properly (for example, it stops responding to the controls). Click the game's window to give it the focus back."/>
+                                        </StackPanel>
+                                    </Expander>
                                 </StackPanel>
 
                                 <!-- Both -->
