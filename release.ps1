@@ -100,8 +100,18 @@ Copy-Item (Join-Path $luma 'Shaders\Decompiler\d3dcompiler_47.dll') $shaderMount
 $zip = Join-Path $dist "$name.zip"
 $sha = "$zip.sha256"
 Remove-Item $zip, $sha -ErrorAction SilentlyContinue
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+# Entries are written one by one: Windows PowerShell's ZipFile.CreateFromDirectory stores "\" separators, which the
+# configurator's updater and most unzip tools don't treat as folders
+$archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in Get-ChildItem $stage -Recurse -File) {
+        $entryName = "$name/" + $file.FullName.Substring($stage.Length + 1).Replace('\', '/')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $entryName, [IO.Compression.CompressionLevel]::Optimal)
+    }
+} finally {
+    $archive.Dispose()
+}
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText($sha, "$hash  $name.zip`n")
 $size = [math]::Round((Get-Item $zip).Length / 1MB, 1)
