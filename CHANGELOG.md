@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Configurator
 - Display card (Settings tab): monitor selector when there is more than one, window mode (fullscreen / borderless window) and fullscreen resolution, listing only the modes the chosen monitor supports. Writes the game profile and BootOptions.
 - Warns when the game is set to a fullscreen mode its monitor doesn't have (e.g. one from another monitor), which can keep the game from starting.
