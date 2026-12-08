@@ -107,10 +107,11 @@ TAA, upstream of the runtime.
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
 ## Pending
-- **Resolution in the configurator for VR.** The DLSS target, the quality ratio and supersampling are derived from the
-  monitor's resolution today (`device_data.output_resolution`, the configurator's display size). In VR the target is the
-  per-eye resolution the runtime asks for (SteamVR's per-app resolution / supersampling), not the monitor. Decide how
-  the configurator specifies it (read it from the runtime, from the game's eye textures, or let the user pick) and how
-  the game's Resolution Scale maps to it.
-- The upscaling path (post-TAA sprites, re-issued tonemap, final pass) for the VR frame.
+- **VR quality mode in the configurator.** The add-on already takes VR's target from the runtime (recommended eye size)
+  and upscales from whatever the game renders, so the configurator only needs a VR quality mode that writes
+  `GstRender.ResolutionScaleVR` = the DLSS ratio (DLAA 1.0, Quality 0.666667, Balanced 0.58, Performance 0.5), next to
+  the flat one. Optionally a VR supersampling factor (target = recommended x factor) if wanted later.
+- User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);
+  set the monitor's refresh rate at or above the headset's (the mirror window paces the game); prefer preset K (M costs
+  ~3x in VR).
 - ReShade overlay with OpenComposite (it replaces `openvr_api.dll`); warn against OpenXR Toolkit upscaling on top of DLSS.
