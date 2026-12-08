@@ -34,7 +34,7 @@ public partial class MainWindow : Window
       ("Performance — 50%", "Renders at half the resolution per axis. Recommended for 4K."),
       ("Ultra Performance — 33%", "Renders at 1/3 of the resolution per axis. For 8K or very weak GPUs."),
       ("Custom", "Choose the DLSS render scale yourself (33–100% of the DLSS output)."),
-      ("Off — game's own TAA", "The mod stays installed but DLSS is disabled, in flat screen and VR: the game uses its own anti-aliasing."),
+      ("Off — game's own TAA", "DLSS is disabled here: the game uses its own anti-aliasing."),
    };
 
    public MainWindow()
@@ -42,9 +42,9 @@ public partial class MainWindow : Window
       InitializeComponent();
       foreach (var mode in Modes)
          ModeCombo.Items.Add(mode.Name);
-      // VR: DLAA to Ultra Performance (no custom scale; on/off follows the main mode)
-      for (int i = (int)QualityMode.DLAA; i <= (int)QualityMode.UltraPerformance; i++)
-         VrModeCombo.Items.Add(Modes[i].Name);
+      // VR: the same modes as flat screen
+      foreach (var mode in Modes)
+         VrModeCombo.Items.Add(mode.Name);
       foreach (var preset in ModSettings.Presets)
          PresetCombo.Items.Add(preset.Name);
       _gameWatch.Tick += (_, _) => UpdateGameRunning();
@@ -512,6 +512,7 @@ public partial class MainWindow : Window
       ModeCombo.SelectedIndex = (int)_settings.Mode;
       VrModeCombo.SelectedIndex = (int)_settings.VrMode;
       CustomScaleSlider.Value = Math.Round(_settings.CustomRenderScale * 100);
+      VrCustomScaleSlider.Value = Math.Round(_settings.VrCustomRenderScale * 100);
       SuperSamplingSlider.Maximum = Math.Max(1.0, _settings.MaxSuperSampling);
       SuperSamplingSlider.Value = _settings.SuperSampling;
       PresetCombo.SelectedIndex = Math.Max(0, Array.FindIndex(ModSettings.Presets, p => p.Value == _settings.Preset));
@@ -522,17 +523,6 @@ public partial class MainWindow : Window
       UpdateSettingsLabels();
    }
 
-   // DLSS quality: one section at a time (flat screen or VR), so the Settings tab fits without scrolling
-   private void QualityTarget_Checked(object sender, RoutedEventArgs e)
-   {
-      // Also raised while the window is being built (the default selection), before the panels exist
-      if (FlatQualityPanel == null || VrQualityPanel == null)
-         return;
-      bool vr = VrTab.IsChecked == true;
-      FlatQualityPanel.Visibility = vr ? Visibility.Collapsed : Visibility.Visible;
-      VrQualityPanel.Visibility = vr ? Visibility.Visible : Visibility.Collapsed;
-   }
-
    private void Settings_Changed(object sender, RoutedEventArgs e)
    {
       if (_loading || ModeCombo.SelectedIndex < 0)
@@ -541,6 +531,7 @@ public partial class MainWindow : Window
       if (VrModeCombo.SelectedIndex >= 0)
          _settings.VrMode = (QualityMode)VrModeCombo.SelectedIndex;
       _settings.CustomRenderScale = (float)(CustomScaleSlider.Value / 100.0);
+      _settings.VrCustomRenderScale = (float)(VrCustomScaleSlider.Value / 100.0);
       _settings.SuperSampling = (float)SuperSamplingSlider.Value;
       if (PresetCombo.SelectedIndex >= 0)
          _settings.Preset = ModSettings.Presets[PresetCombo.SelectedIndex].Value;
@@ -573,26 +564,29 @@ public partial class MainWindow : Window
    {
       var s = _settings;
       bool off = s.Mode == QualityMode.Off;
-      bool custom = s.Mode == QualityMode.Custom;
-      CustomScaleSlider.IsEnabled = custom;
-      CustomScaleLabel.Opacity = custom ? 1 : 0.5;
+      bool vrOff = s.VrMode == QualityMode.Off;
+      // The render scale sliders only for Custom (the other modes name their scale)
+      var customVisibility = s.Mode == QualityMode.Custom ? Visibility.Visible : Visibility.Collapsed;
+      CustomScaleLabel.Visibility = CustomScaleSlider.Visibility = CustomScaleValue.Visibility = customVisibility;
       CustomScaleValue.Text = $"{s.DlssRatio * 100:0.#}%";
+      var vrCustomVisibility = s.VrMode == QualityMode.Custom ? Visibility.Visible : Visibility.Collapsed;
+      VrCustomScaleLabel.Visibility = VrCustomScaleSlider.Visibility = VrCustomScaleValue.Visibility = vrCustomVisibility;
+      VrCustomScaleValue.Text = $"{s.GameVrResolutionScale * 100:0.#}%";
       SuperSamplingSlider.IsEnabled = !off;
       SuperSamplingValue.Text = s.SuperSampling <= 1.0f ? "Off" : $"{s.SuperSampling.ToString("0.0", CultureInfo.InvariantCulture)}x";
       SharpnessValue.Text = s.Sharpness.ToString("0.00", CultureInfo.InvariantCulture);
       LodBiasValue.Text = s.LodBias.ToString("0.0", CultureInfo.InvariantCulture);
-      PresetCombo.IsEnabled = !off;
+      PresetCombo.IsEnabled = s.AnyDlss;
+      SharpnessSlider.IsEnabled = LodBiasSlider.IsEnabled = AutoExposureCheck.IsEnabled = s.AnyDlss;
       PresetHint.Text = PresetCombo.SelectedIndex >= 0 ? ModSettings.Presets[PresetCombo.SelectedIndex].Description : "";
       ModeHint.Text = Modes[(int)s.Mode].Hint + (s.SuperSampling > 1.0f && !off
          ? $"  With supersampling the game renders at {s.GameResolutionScale * 100:0.#}% of the display resolution." : "");
-      VrModeCombo.IsEnabled = !off;
-      VrModeLabel.Opacity = off ? 0.5 : 1;
-      VrModeHint.Text = off
-         ? "DLSS is off (the flat-screen mode is Off): the game uses its own anti-aliasing in VR too."
+      VrModeHint.Text = vrOff
+         ? "DLSS is disabled in VR: the game uses its own anti-aliasing."
          : $"The game renders each eye at {s.GameVrResolutionScale * 100:0.#}% of the headset's recommended resolution (its VR resolution scale)"
-           + (s.VrMode == QualityMode.DLAA ? " with DLSS anti-aliasing." : " and DLSS upscales it back to that resolution.")
+           + (s.GameVrResolutionScale >= 0.999f ? " with DLSS anti-aliasing." : " and DLSS upscales it back to that resolution.")
            + " Preset K suits VR; M costs about three times more.";
-      VrMonitorNote.Visibility = off ? Visibility.Collapsed : Visibility.Visible;
+      VrMonitorNote.Visibility = vrOff ? Visibility.Collapsed : Visibility.Visible;
 
       var (dw, dh) = DisplayResolution();
       if (off)
@@ -625,7 +619,12 @@ public partial class MainWindow : Window
          else if (GameProfile.TryLoad() is { } profile)
          {
             _settings.ApplyToProfile(profile);
-            profileNote = _settings.Mode == QualityMode.Off ? "Game settings updated." : $"The game's Resolution Scale was set to {_settings.GameResolutionScale * 100:0.#}% (VR: {_settings.GameVrResolutionScale * 100:0.#}%).";
+            var scales = new List<string>();
+            if (_settings.Mode != QualityMode.Off)
+               scales.Add($"Resolution Scale {_settings.GameResolutionScale * 100:0.#}%");
+            if (_settings.VrMode != QualityMode.Off)
+               scales.Add($"VR resolution scale {_settings.GameVrResolutionScale * 100:0.#}%");
+            profileNote = scales.Count == 0 ? "Game settings updated." : $"The game's {string.Join(" and ", scales)} were set.";
             if (_display != null && SelectedMonitor is { } monitor && SelectedDisplayMode is { } mode)
             {
                _display.Mode = SelectedWindowMode;

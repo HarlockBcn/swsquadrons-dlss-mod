@@ -5,6 +5,13 @@
 ### Configurator
 - Display card (Settings tab): monitor selector when there is more than one, window mode (fullscreen / borderless window) and fullscreen resolution, listing only the modes the chosen monitor supports. Writes the game profile and BootOptions.
 - Warns when the game is set to a fullscreen mode its monitor doesn't have (e.g. one from another monitor), which can keep the game from starting.
+- One "DLSS settings" section (Display first): flat-screen mode, supersampling (flat screen only), VR mode, preset, sharpness, LOD bias and auto exposure, instead of the Flat screen / VR switch and a separate Image card.
+- VR gets the same modes as flat screen: Custom (its own render scale) and Off. Off now applies to its own target only: flat screen or VR can keep the game's TAA while the other uses DLSS.
+- The render scale slider only shows in Custom mode.
+
+### Mod
+- Flat screen or VR can be left on the game's TAA on their own (`SWS_QualityMode` / `SWS_VRQualityMode` = 6).
+- The in-game panel labels supersampling as flat screen only.
 
 ## [0.1.0] - 2026-12-08
 First release.
