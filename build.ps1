@@ -53,6 +53,14 @@ if ($Deploy) {
     if ($reshade) { Copy-Item $reshade.FullName (Join-Path $GamePath 'dxgi.dll') -Force }
     elseif (-not (Test-Path (Join-Path $GamePath 'dxgi.dll'))) { Write-Warning 'ReShade (Redist\reshade-*\ReShade64.dll) not found and no dxgi.dll in the game folder.' }
     Copy-Item (Join-Path $luma 'Source\External\NGX\bin\rel\nvngx_dlss.dll') $GamePath -Force
+    $gameShaders = Join-Path $GamePath 'Luma'
+    if ($Configuration -like 'Development-*' -and (Test-Path $gameShaders)) {
+        # Development builds only fall back on the repo's Shaders folder when the game has no "Luma" folder: one left by a
+        # release install or a Test/Publishing deploy makes them load its shaders instead (asserts, stale shaders)
+        $aside = Join-Path $GamePath ('Luma.disabled-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        Move-Item $gameShaders $aside
+        Write-Warning "Moved the game's Luma shader folder to $aside (development builds use the repo's Shaders folder)."
+    }
     if ($Configuration -notlike 'Development-*') {
         # Test/Publishing builds load shaders from "<game>\Luma\<GameName>"
         $shaderDst = Join-Path $GamePath 'Luma\Star Wars Squadrons'

@@ -113,13 +113,24 @@ TAA, upstream of the runtime.
   the time inside DXGI's Present (ReShade's present to finish_present also includes its own work), results, and the
   same for flat mode before VR. Test mode, VR only (panel Diagnostics or Ctrl+Shift+M, logged): the game's, don't wait
   (sync interval 0), or skip (the window isn't presented and keeps its last image; pacing is then OpenVR's).
+- Results 2026-12-08 (Virtual Desktop 90 Hz, monitor 60 Hz, borderless window, native TAA at VR scale 0.667): the game
+  presents the window with sync interval 0 and no flags (flat mode uses 1 most of the time), yet the call blocks
+  ~10-15 ms inside DXGI every frame: the blt-model window is throttled to the monitor by DWM. So "don't wait" changes
+  nothing (60 fps). "Skip": 89-90 fps, the window's Present 0.06 ms, the mirror frozen on its last image; back to 60
+  as soon as the game's mode is restored. No side effects reported in a short flight.
+- With the game in exclusive fullscreen (`GstRender.FullscreenEnabled 1`, `FullscreenMode 0`) the headset showed only
+  SteamVR's background although the game submitted both eyes at 60/s: in VR the window went from 1280x720 windowed
+  (every present occluded) to 1920x1080 exclusive fullscreen. Borderless (`FullscreenEnabled 0`, `FullscreenMode 2`)
+  works. One session each so far.
 - The game has its own VR render scale, `GstRender.ResolutionScaleVR` (1.0 here), separate from the flat
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
 ## Pending
-- VR without the monitor's pacing: test the window Present diagnostics build (sync interval asked in VR, time inside
-  DXGI, then the "don't wait" and "skip" modes at a monitor rate below the headset's). If one holds the headset's rate
-  without side effects, make it the user builds' behaviour in VR and drop the README's monitor refresh note.
+- VR without the monitor's pacing: "skip" holds the headset's rate (tested once, see above). To decide: make it the user
+  builds' behaviour in VR (an option, default on?), and then drop the README's monitor refresh note. Longer test first:
+  input/HOTAS, loading screens, OpenVR restarts, the panel (only in the window, frozen while skipping).
+- Configurator: a target set to Off keeps the game's render scale as it was (VR stayed at 0.667 after Quality -> Off,
+  so VR without DLSS rendered at 67%).
 - ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`). Optional later:
   a VR supersampling factor (target = recommended x factor).
 - User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);
