@@ -55,6 +55,22 @@ TAA, upstream of the runtime.
   submit to right eye submit, other presents marked) into `SWS_FrameLog_VR_<hhmmss>.txt`; copies and MSAA resolves are
   logged too, viewports show their offset and array views their slices.
 
+## Phase 3: upscaling per eye (in testing)
+- At `GstRender.ResolutionScaleVR` 0.667 the game renders and submits smaller eyes (1944x1960 instead of 2916x2936,
+  side-by-side 3888x1960); the compositor stretches them. Per eye: TAA, sometimes the post-TAA pass, bloom, the same
+  tonemap into an RGBA8 eye image, the UI (`PS 1C01D3DF`) over it; at the end `PS 153450C3` composes both eyes into the
+  side-by-side texture the game submits (relative bounds), and the left eye into the mirror window.
+- DLSS's target is the runtime's recommended eye size (`IVRSystem::GetRecommendedRenderTargetSize` through the game's
+  openvr_api.dll), what the game renders at 100%.
+- The side-by-side texture is created at 2 x target when the game asks for it smaller (an RGBA8 typeless render target
+  twice an eye wide with the target's aspect ratio, created while DLSS is selected). The composition draws into it are
+  re-issued over the whole texture, with our eye images. The submit's bounds are relative: the runtime gets the eyes at
+  the target size without touching OpenVR.
+- Per eye: DLSS render -> target into the eye's own output; the post-TAA pass/draws are snapshotted (their delta to the
+  TAA output is added upsampled, as in flat mode); the tonemap is re-run at the target size on that image into our eye
+  image, and the draws into the game's eye image after it (the UI) again into ours. Without DLSS that frame the
+  composition stretches the game's own eye images.
+
 ## Frame rate and timing
 - The mod measures its DLSS work (DLSS + the RCAS copy) per eye with GPU timestamps (ring of 6 frames, read back
   without waiting): average in the panel, average and maximum per 2 second window in `SWS_VRDiag.txt`.
