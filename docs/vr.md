@@ -107,10 +107,8 @@ TAA, upstream of the runtime.
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
 ## Pending
-- **VR quality mode in the configurator.** The add-on already takes VR's target from the runtime (recommended eye size)
-  and upscales from whatever the game renders, so the configurator only needs a VR quality mode that writes
-  `GstRender.ResolutionScaleVR` = the DLSS ratio (DLAA 1.0, Quality 0.666667, Balanced 0.58, Performance 0.5), next to
-  the flat one. Optionally a VR supersampling factor (target = recommended x factor) if wanted later.
+- ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`). Optional later:
+  a VR supersampling factor (target = recommended x factor).
 - User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);
   set the monitor's refresh rate at or above the headset's (the mirror window paces the game); prefer preset K (M costs
   ~3x in VR).
