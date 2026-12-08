@@ -107,7 +107,7 @@ TAA, upstream of the runtime.
   (Off/Mirroring/Separate) is typed `PsVrSocialScreenMode`, PSVR's social screen; probably ignored on PC. Hiding or
   minimizing the window is risky (Frostbite's focus-loss input quirks, the panel lives there). What matters is the
   window's Present waiting for the monitor, not drawing the mirror (1280x720, negligible).
-- Window Present diagnostics (development builds): the game's window Present/Present1 is hooked in DXGI itself (below
+- Window Present hook (all builds since "skip mirror"; diagnostics in development builds): the game's window Present/Present1 is hooked in DXGI itself (below
   ReShade, which passes the game's arguments through) on the window swapchain's creation. Every 2 second VR window in
   `SWS_VRDiag.txt` gets a `window Present` line: presents per second, the sync interval the game asked for, the flags,
   the time inside DXGI's Present (ReShade's present to finish_present also includes its own work), results, and the
@@ -126,11 +126,8 @@ TAA, upstream of the runtime.
   `GstRender.ResolutionScale`, and VR quality settings with a `_VR` suffix.
 
 ## Pending
-- VR without the monitor's pacing: "skip" holds the headset's rate (tested once, see above). To decide: make it the user
-  builds' behaviour in VR (an option, default on?), and then drop the README's monitor refresh note. Longer test first:
-  input/HOTAS, loading screens, OpenVR restarts, the panel (only in the window, frozen while skipping).
-- Configurator: a target set to Off keeps the game's render scale as it was (VR stayed at 0.667 after Quality -> Off,
-  so VR without DLSS rendered at 67%).
+- "Skip mirror" (`SWS_VRSkipMirror`, default on, all builds; Ctrl+Shift+M or the panel, saved): longer test pending
+  (input/HOTAS, loading screens, OpenVR restarts). The panel only updates in the window while the mirror is shown.
 - ~~VR quality mode in the configurator~~ done (`SWS_VRQualityMode`, writes `GstRender.ResolutionScaleVR`). Optional later:
   a VR supersampling factor (target = recommended x factor).
 - User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);

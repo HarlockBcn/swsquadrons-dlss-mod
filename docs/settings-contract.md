@@ -18,7 +18,7 @@ display afterwards). The **quality mode** is the DLSS ratio applied to that outp
 | 3 = Performance | 0.500 | |
 | 4 = Ultra Performance | 0.333 | the game may clamp very low scales |
 | 5 = Custom | `SWS_CustomRenderScale` | |
-| 6 = Off (native TAA) | unchanged | this target keeps the game's TAA; `SRUserType = 0` only when flat screen and VR are both Off |
+| 6 = Off (native TAA) | 1.000 | this target keeps the game's TAA at 100% render scale; `SRUserType = 0` only when flat screen and VR are both Off |
 
 VR (`SWS_VRQualityMode`) has the same modes, with `SWS_VRCustomRenderScale` for Custom. Its ratio becomes the game's
 VR render scale directly: in VR the DLSS output is the headset's recommended eye size, without supersampling.
@@ -45,6 +45,7 @@ DLSS ratio, not the render cost. Not verified yet: the highest `ResolutionScale`
 | `SWS_Sharpness` | float | 0.0 - 2.0, default 1.0 (RCAS after DLSS, 0 = off) | implemented |
 | `SWS_LodBias` | float | -2.0 - 0.0, default -1.0 (texture mip LOD bias while DLSS runs, added to log2(render/output)) | implemented |
 | `SWS_AutoExposure` | int | 0 / 1, default 1 | implemented |
+| `SWS_VRSkipMirror` | int | 0 / 1, default 1: in VR the game's desktop window (a mirror of the headset, paced to the monitor) isn't presented | add-on (live: panel and Ctrl+Shift+M, saved) + configurator |
 | `SWS_MVFlipX` / `SWS_MVFlipY` | int | 0 / 1, defaults 1 / 1 (calibration, advanced) | implemented |
 | `SWS_JitterFlipX` / `SWS_JitterFlipY` | int | 0 / 1, defaults 0 / 1 (calibration, advanced) | implemented |
 | `SWS_MVJittered` | int | 0 / 1, default 0 (calibration, advanced) | implemented |
@@ -57,7 +58,7 @@ Edit it byte-preserving (read/write with Latin-1 / code page 28591), only while 
 - `GstRender.EnableDynamicResolution 0` (not exposed in the PC options menu; dynamic resolution makes the TAA run below the output size)
 - `GstRender.ResolutionScale <supersampling x DLSS ratio>` (6 decimals, e.g. `0.667000`; above 1.0 with supersampling)
 - `GstRender.ResolutionScaleVR <VR DLSS ratio>` (the game's VR render scale, relative to the runtime's recommended eye size)
-- Each target's scale is left as it is when that target is Off.
+- A target that is Off gets 100% (`1.000000`).
 
 Display card (written to the profile and to the keys `BootOptions`, in the same folder, already has):
 - `GstRender.FullscreenScreen <n>`: the monitor, as the DXGI output index of the first GPU (assumed to be the game's numbering; to verify in game)

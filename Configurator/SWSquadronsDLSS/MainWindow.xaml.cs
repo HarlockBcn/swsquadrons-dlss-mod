@@ -519,6 +519,7 @@ public partial class MainWindow : Window
       SharpnessSlider.Value = _settings.Sharpness;
       LodBiasSlider.Value = _settings.LodBias;
       AutoExposureCheck.IsChecked = _settings.AutoExposure;
+      VrSkipMirrorCheck.IsChecked = _settings.VrSkipMirror;
       _loading = false;
       UpdateSettingsLabels();
    }
@@ -538,6 +539,7 @@ public partial class MainWindow : Window
       _settings.Sharpness = (float)SharpnessSlider.Value;
       _settings.LodBias = (float)LodBiasSlider.Value;
       _settings.AutoExposure = AutoExposureCheck.IsChecked == true;
+      _settings.VrSkipMirror = VrSkipMirrorCheck.IsChecked == true;
       _settings.Clamp();
 
       // The supersampling range depends on the render scale (DLSS upscales at most 3x)
@@ -546,6 +548,24 @@ public partial class MainWindow : Window
       SuperSamplingSlider.Value = _settings.SuperSampling;
       _loading = false;
       UpdateSettingsLabels();
+   }
+
+   // The DLSS card shows the flat-screen or the VR section, picked with the segmented selector
+   private void QualityTarget_Checked(object sender, RoutedEventArgs e)
+   {
+      if (FlatPanel == null || VrPanel == null)
+         return; // during InitializeComponent
+      bool vr = VrTab.IsChecked == true;
+      FlatPanel.Visibility = vr ? Visibility.Collapsed : Visibility.Visible;
+      VrPanel.Visibility = vr ? Visibility.Visible : Visibility.Collapsed;
+   }
+
+   /// <summary>The refresh rate of the monitor the game uses (the Display card's selection), 0 if unknown.</summary>
+   private int MonitorRefreshRate()
+   {
+      if (SelectedMonitor is not { } monitor)
+         return 0;
+      return SelectedWindowMode == WindowMode.Fullscreen && SelectedDisplayMode is { } mode ? (int)Math.Round(mode.RefreshRate) : monitor.DesktopRefresh;
    }
 
    /// <summary>The display resolution the game uses: the profile's resolution, otherwise the primary screen.</summary>
@@ -581,12 +601,26 @@ public partial class MainWindow : Window
       PresetHint.Text = PresetCombo.SelectedIndex >= 0 ? ModSettings.Presets[PresetCombo.SelectedIndex].Description : "";
       ModeHint.Text = Modes[(int)s.Mode].Hint + (s.SuperSampling > 1.0f && !off
          ? $"  With supersampling the game renders at {s.GameResolutionScale * 100:0.#}% of the display resolution." : "");
+      if (off)
+         ModeHint.Text = "DLSS is disabled on the flat screen: the game uses its own anti-aliasing at 100% render scale.";
       VrModeHint.Text = vrOff
-         ? "DLSS is disabled in VR: the game uses its own anti-aliasing."
+         ? "DLSS is disabled in VR: the game uses its own anti-aliasing at 100% VR resolution scale."
          : $"The game renders each eye at {s.GameVrResolutionScale * 100:0.#}% of the headset's recommended resolution (its VR resolution scale)"
            + (s.GameVrResolutionScale >= 0.999f ? " with DLSS anti-aliasing." : " and DLSS upscales it back to that resolution.")
            + " Preset K suits VR; M costs about three times more.";
-      VrMonitorNote.Visibility = vrOff ? Visibility.Collapsed : Visibility.Visible;
+      // The game's desktop window (a mirror of the headset) paces VR to the monitor unless the add-on skips it
+      int hz = MonitorRefreshRate();
+      string monitorHz = hz > 0 ? $"{hz} Hz" : "the monitor's refresh rate";
+      if (s.VrSkipMirror)
+      {
+         VrMirrorNote.Foreground = (Brush)FindResource("Good");
+         VrMirrorNote.Text = $"This avoids the monitor refresh rate limit: in VR the game's window on the monitor isn't updated (it keeps its last image), so VR runs at the headset's refresh rate whatever the monitor's ({monitorHz}). Press {ModSettings.SkipMirrorHotkey} in game to show the mirror again.";
+      }
+      else
+      {
+         VrMirrorNote.Foreground = (Brush)FindResource("Warn");
+         VrMirrorNote.Text = $"Without skipping the mirror, VR frame rate is limited to the monitor's refresh rate ({monitorHz}): the game's window on the monitor paces VR, so a 60 Hz monitor caps VR at 60 fps. Skip the mirror (or press {ModSettings.SkipMirrorHotkey} in game), or set the monitor at or above the headset's refresh rate.";
+      }
 
       var (dw, dh) = DisplayResolution();
       if (off)
@@ -619,12 +653,7 @@ public partial class MainWindow : Window
          else if (GameProfile.TryLoad() is { } profile)
          {
             _settings.ApplyToProfile(profile);
-            var scales = new List<string>();
-            if (_settings.Mode != QualityMode.Off)
-               scales.Add($"Resolution Scale {_settings.GameResolutionScale * 100:0.#}%");
-            if (_settings.VrMode != QualityMode.Off)
-               scales.Add($"VR resolution scale {_settings.GameVrResolutionScale * 100:0.#}%");
-            profileNote = scales.Count == 0 ? "Game settings updated." : $"The game's {string.Join(" and ", scales)} were set.";
+            profileNote = $"The game's Resolution Scale {_settings.GameResolutionScale * 100:0.#}% and VR resolution scale {_settings.GameVrResolutionScale * 100:0.#}% were set.";
             if (_display != null && SelectedMonitor is { } monitor && SelectedDisplayMode is { } mode)
             {
                _display.Mode = SelectedWindowMode;

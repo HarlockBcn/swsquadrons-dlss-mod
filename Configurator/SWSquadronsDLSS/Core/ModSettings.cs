@@ -36,6 +36,9 @@ public sealed class ModSettings
    public const string KeySharpness = "SWS_Sharpness";
    public const string KeyLodBias = "SWS_LodBias";
    public const string KeyAutoExposure = "SWS_AutoExposure";
+   public const string KeyVrSkipMirror = "SWS_VRSkipMirror";
+   /// <summary>The add-on's in-game shortcut that toggles <see cref="VrSkipMirror"/>.</summary>
+   public const string SkipMirrorHotkey = "Ctrl+Shift+M";
    // Game profile
    public const string ProfileResolutionScale = "GstRender.ResolutionScale";
    public const string ProfileResolutionScaleVR = "GstRender.ResolutionScaleVR";
@@ -66,6 +69,10 @@ public sealed class ModSettings
    public float Sharpness { get; set; } = 1.0f;
    public float LodBias { get; set; } = -1.0f;
    public bool AutoExposure { get; set; } = true;
+   /// <summary>
+   /// VR: the game's desktop window (a mirror of the headset) isn't presented, so the monitor's refresh rate doesn't cap VR.
+   /// </summary>
+   public bool VrSkipMirror { get; set; } = true;
 
    public static float RenderScaleFor(QualityMode mode, float custom) => mode switch
    {
@@ -134,6 +141,7 @@ public sealed class ModSettings
       s.Sharpness = ParseFloat(ini.Get(Section, KeySharpness), s.Sharpness);
       s.LodBias = ParseFloat(ini.Get(Section, KeyLodBias), s.LodBias);
       s.AutoExposure = ParseInt(ini.Get(Section, KeyAutoExposure), 1) != 0;
+      s.VrSkipMirror = ParseInt(ini.Get(Section, KeyVrSkipMirror), 1) != 0;
       s.Clamp();
       return s;
    }
@@ -151,6 +159,7 @@ public sealed class ModSettings
       ini.Set(Section, KeySharpness, F(Sharpness));
       ini.Set(Section, KeyLodBias, F(LodBias));
       ini.Set(Section, KeyAutoExposure, AutoExposure ? "1" : "0");
+      ini.Set(Section, KeyVrSkipMirror, VrSkipMirror ? "1" : "0");
       // Until ReShade's tutorial is marked done it keeps its "Press Home to open the overlay" banner on screen forever
       if (!int.TryParse(ini.Get("OVERLAY", "TutorialProgress"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var tutorial) || tutorial < 4)
          ini.Set("OVERLAY", "TutorialProgress", "4");
@@ -158,17 +167,15 @@ public sealed class ModSettings
    }
 
    /// <summary>
-   /// The game profile values the mod needs, plus each target's render scale unless that target is Off: flat = supersampling
-   /// x DLSS ratio, VR = the VR mode's DLSS ratio.
+   /// The game profile values the mod needs, plus each target's render scale: flat = supersampling x DLSS ratio, VR = the VR
+   /// mode's DLSS ratio, and 100% for a target that is Off (the game's TAA at native resolution).
    /// </summary>
    public void ApplyToProfile(GameProfile profile)
    {
       profile.Set(ProfileDx12, "0");
       profile.Set(ProfileDynamicResolution, "0");
-      if (Mode != QualityMode.Off)
-         profile.SetFloat(ProfileResolutionScale, GameResolutionScale);
-      if (VrMode != QualityMode.Off)
-         profile.SetFloat(ProfileResolutionScaleVR, GameVrResolutionScale);
+      profile.SetFloat(ProfileResolutionScale, GameResolutionScale);
+      profile.SetFloat(ProfileResolutionScaleVR, GameVrResolutionScale);
       profile.Save();
    }
 }
