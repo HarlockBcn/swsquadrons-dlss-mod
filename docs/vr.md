@@ -41,6 +41,10 @@ TAA, upstream of the runtime.
 - Each eye is DLAA in place (DLSS output = the eye's render size, copied into u3 with RCAS), so everything after the
   TAA (bloom, tonemap, UI, side-by-side composition) is the game's. The mip LOD bias applies as in flat DLAA.
 - The frame log's frame boundary is the desktop present in VR too; no automatic capture any more (Ctrl+Shift+L).
+- Verified 2026-12-08 (SteamVR, 2916x2936 per eye, preset K): VR mode on, 2 DLSS draws per frame, no failures, both
+  eyes replaced in order; VR mode switched off during a loading screen (no TAA) and back on after it. Frame rate 59.2
+  on average over ~6 minutes (capped at 60), 2 second averages down to ~51, momentary drops to the 40s. No baseline with
+  the native TAA at this resolution yet; DLAA's cost at 2 x 8.6 MP per frame (transformer preset) is unmeasured.
 
 ## Phase 1 diagnostics build
 - While ReShade's VR swapchain exists, every TAA resolve is left to the game (no DLSS) and recorded.
