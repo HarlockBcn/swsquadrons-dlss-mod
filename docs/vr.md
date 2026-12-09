@@ -104,8 +104,12 @@ TAA, upstream of the runtime.
 - Fix: no texture is enlarged any more (twin + submit hook, above). The cinema projection is re-run at the target size
   into our eye image (any other draw into that eye image afterwards leaves the eye to the game's image), so the
   presentation reaches the headset at 2928x2936 per eye from the 3904x1960 cinema instead of 1952x1960 stretched.
-- To verify in game: presentations show the ships, are sharper than before; flight unchanged; `SWS_VRDiag.txt` shows
-  `submit hook on`, `ours` growing with `submits`, `cinema 2` during a presentation.
+- Verified 2026-12-09 (Quality, target 2928x2936, ~2.5 min: flight, a presentation, flight again): the user saw the
+  ships in the presentation. Hook installed once at VR start (no re-install needed), 3 twins (game 3904x1960 -> ours
+  5856x2936). Flight: every frame 2 DLSS upscales, 2 tonemaps, 2 UI, 2 compositions with our eye images, no fallbacks.
+  Presentation (~12 s): `cinema 2`, 2 compositions with our eye images. Of 17831 submits, 16739 were ours; the other
+  1092 were a ~12 s loading screen (no TAA, no cinema, GPU frame 0.2 ms: the game's texture as is, like vanilla).
+  ReShade's VR swapchain follows the submitted texture (5856x2936 ours, 3904x1960 during the loading screen).
 
 ## Frame rate and timing
 - The mod measures its DLSS work (DLSS + the RCAS copy) per eye with GPU timestamps (ring of 6 frames, read back
