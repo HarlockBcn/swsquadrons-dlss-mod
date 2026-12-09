@@ -62,10 +62,14 @@ TAA, upstream of the runtime.
   side-by-side texture the game submits (relative bounds), and the left eye into the mirror window.
 - DLSS's target is the runtime's recommended eye size (`IVRSystem::GetRecommendedRenderTargetSize` through the game's
   openvr_api.dll), what the game renders at 100%.
-- The side-by-side texture is created at 2 x target when the game asks for it smaller (an RGBA8 typeless render target
-  twice an eye wide with the target's aspect ratio, created while DLSS is selected). The composition draws into it are
-  re-issued over the whole texture, with our eye images. The submit's bounds are relative: the runtime gets the eyes at
-  the target size without touching OpenVR.
+- ~~The side-by-side texture is created at 2 x target when the game asks for it smaller~~ (replaced 2026-12-09, see
+  "Presentations" below: the creation-time match also caught other textures). The composition draws (from an eye image
+  into a texture twice its width) run natively and again into our "twin" of that texture (2 x target, the game's format)
+  over its whole area, with our eye images (the game's own, stretched, for an eye that isn't ready). With both eyes in
+  it, the hooked `IVRCompositor::Submit` (vtable index 5 of `IVRCompositor_026`, through the game's openvr_api.dll)
+  hands the twin to the runtime instead of the game's texture, with the game's relative bounds. The hook is installed
+  once the recommended size is known and re-installed when no submit went through it for 3 s in VR (OpenVR restart).
+  Upscaling needs the hook; the game's own texture stays valid (mirror, frames without both eyes).
 - Per eye: DLSS render -> target into the eye's own output; the post-TAA pass/draws are snapshotted (their delta to the
   TAA output is added upsampled, as in flat mode); the tonemap is re-run at the target size on that image into our eye
   image, and the draws into the game's eye image after it (the UI) again into ours. Without DLSS that frame the
@@ -84,6 +88,24 @@ TAA, upstream of the runtime.
   that isn't another draw into the same scene (or at the present), instead of a full copy after each draw (flat
   upscaling uses the same path). Verified 2026-12-08 in VR (Virtual Desktop 90 Hz) and in flat (1.5x Quality):
   same image, lens flares and glows intact.
+
+## Presentations (ship introductions) with upscaling (2026-12-09)
+- Symptom: with DLSS upscaling in VR, only the ships' lights and engines showed in the presentations; fine with DLAA
+  and without DLSS. Frame log `SWS_FrameLog_VR_020820.txt` (VR scale 0.667, target 2928x2936).
+- These scenes have no TAA (no DLSS). The game renders the ship mono at 3904x1960 (2 eyes wide at the render scale),
+  deferred (RGBA8 G-buffer + 3904x1960 depth), tonemaps it (`PS 9D6E1613`) into an RGBA8 "cinema" texture, a DOF at
+  1952x980 (`PS CE88958D`/`87866905`, composited by `PS 3416CED0`), then per eye `VS FA088C75 PS 9A5D520D`
+  (`g_cinemaTexture` + `g_overlayTexture`, the UI cylinder: ray/cylinder intersection, normalized coordinates, a full
+  screen triangle, `g_invTexSizeX/Y` unused) into the 1952x1960 eye image, then the usual composition.
+- Cause: the creation-time enlargement matched the G-buffer, cinema and DOF textures too (RGBA8 render targets two
+  "eyes" wide; 5 enlarged when the presentation started). The G-buffer at 5856x2936 no longer matched its 3904x1960
+  depth buffer, so D3D11 rejected the game's OMSetRenderTargets: the ship draws had no target (the log shows no RT/DS
+  for them). The lights are sprites drawn into the scene directly: they survived.
+- Fix: no texture is enlarged any more (twin + submit hook, above). The cinema projection is re-run at the target size
+  into our eye image (any other draw into that eye image afterwards leaves the eye to the game's image), so the
+  presentation reaches the headset at 2928x2936 per eye from the 3904x1960 cinema instead of 1952x1960 stretched.
+- To verify in game: presentations show the ships, are sharper than before; flight unchanged; `SWS_VRDiag.txt` shows
+  `submit hook on`, `ours` growing with `submits`, `cinema 2` during a presentation.
 
 ## Frame rate and timing
 - The mod measures its DLSS work (DLSS + the RCAS copy) per eye with GPU timestamps (ring of 6 frames, read back
@@ -162,7 +184,6 @@ TAA, upstream of the runtime.
   texture resource!` right after the window swapchain (1280x720) is created, so the device is already failing then. No
   SteamVR client loaded in those dumps, but the next launch (also without SteamVR open) worked. Intermittent, cause
   unknown; the game's dumps are in `Documents\STAR WARS Squadrons\CrashDumps`.
-- User notes (README): select DLSS before entering VR (the side-by-side texture is enlarged when the game creates it);
-  set the monitor's refresh rate at or above the headset's (the mirror window paces the game); prefer preset K (M costs
+- User notes (README): ~~select DLSS before entering VR~~ (no longer needed since the submit hook, 2026-12-09); set the monitor's refresh rate at or above the headset's (the mirror window paces the game); prefer preset K (M costs
   ~3x in VR).
 - ReShade overlay with OpenComposite (it replaces `openvr_api.dll`); warn against OpenXR Toolkit upscaling on top of DLSS.

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Mod
+- VR with DLSS upscaling: the ship presentations (the "cinema" scenes projected in front of you) showed only the ships' lights and engines, without their models. The mod enlarged, when the game created it, every texture shaped like the side-by-side image the game submits to the headset; the presentations' own render targets matched too, and the game's depth buffer no longer fit them. The game's textures are now left alone: the eyes are composed at the headset's resolution into a texture of the mod's, handed to the VR runtime at submit time (OpenVR `IVRCompositor::Submit`).
+- VR: the presentations are projected at the headset's resolution (they have no DLSS, but their image is wider than an eye at the reduced render scale), so they are sharper with the DLSS upscaling modes.
+- VR: DLSS no longer has to be selected before entering VR.
+
 ## [0.2.0] - 2026-12-08
 
 ### Configurator
