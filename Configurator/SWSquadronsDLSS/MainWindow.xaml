@@ -93,7 +93,7 @@
                             <Button Content="Refresh" Click="Refresh_Click"/>
                         </StackPanel>
                         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12"
-                                   Text="Install copies ReShade (dxgi.dll), the mod add-on, NVIDIA DLSS and the mod shaders into the game folder. Files that already exist are backed up and restored by Uninstall. In game, press Home to open the mod panel."/>
+                                   Text="Install copies ReShade (dxgi.dll), the mod add-on, NVIDIA DLSS and the mod shaders into the game folder. Uninstall removes all of it, including the logs and compiled shaders created while playing. In game, press Home to open the mod panel."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

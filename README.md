@@ -11,6 +11,13 @@ Created by **Harlock**.
 - STAR WARS: Squadrons (PC, DirectX 11 mode)
 - Easy Anti-Cheat disabled (the mod is injected via ReShade, so it cannot work with EAC active; online multiplayer is not supported)
 
+## Uninstalling (and playing online again)
+Close the game and press **Uninstall** in the configurator. It lists and removes everything the mod added to the game folder: `dxgi.dll` (ReShade), `nvngx_dlss.dll`, the add-on, the `Luma` folder, the logs and ReShade's configuration. If you already had your own ReShade, its configuration is kept and its `dxgi.dll` stays in `SWSquadronsDLSS_Backup` as `dxgi.dll.original`, out of the anti-cheat's way.
+
+If you uninstalled with v0.2.1 or older, `dxgi.dll` may still be in the game folder: open a newer configurator and press Uninstall again.
+
+The mod doesn't change Easy Anti-Cheat's files. If you disabled it yourself, undo that (or repair the game in the EA app / Steam) before playing online.
+
 ## VR
 The mod also works in the game's PC VR mode (OpenVR: SteamVR, Virtual Desktop and other SteamVR headsets), with DLSS on each eye:
 - **VR mode** in the configurator (Settings tab, DLSS settings) sets the game's VR resolution scale. DLAA renders each eye at the headset's recommended resolution; Quality, Balanced, Performance, Ultra Performance and Custom render below it and DLSS upscales each eye back to that resolution, which is what the headset receives. Off keeps the game's own anti-aliasing in VR. Supersampling applies to the flat screen only.

@@ -236,6 +236,8 @@ public partial class MainWindow : Window
          SetLine(StatusMod, installed == null ? "Installed" : outdated ? $"Installed v{installed} — v{Version} available, {action}" : $"Installed v{installed}",
             outdated ? "Warn" : "Good");
       }
+      else if (installer.HasLeftovers)
+         SetLine(StatusMod, "Not installed, but files of an earlier install are still in the game folder — press Uninstall to remove them", "Warn");
       else
          SetLine(StatusMod, installer.HasModFiles ? "Not installed" : "Not installed — the ModFiles folder isn't next to the configurator (extract the whole release zip)", "Warn");
 
@@ -281,7 +283,7 @@ public partial class MainWindow : Window
       bool installed = hasGame && installer.IsInstalled;
       InstallButton.IsEnabled = !_busy && hasGame && !running && installer.HasModFiles;
       InstallButton.Content = installed ? "Update / Repair" : "Install";
-      UninstallButton.IsEnabled = !_busy && installed && !running;
+      UninstallButton.IsEnabled = !_busy && !running && (installed || (hasGame && installer.HasLeftovers));
       LaunchButton.IsEnabled = !_busy && hasGame && !running;
       SaveButton.IsEnabled = !_busy && hasGame;
    }
@@ -326,15 +328,27 @@ public partial class MainWindow : Window
 
    private void Uninstall_Click(object sender, RoutedEventArgs e)
    {
-      if (MessageBox.Show("Remove the mod from the game folder and restore the original files?\n\nYour settings in ReShade.ini and the game's video settings are kept.",
-             "Uninstall", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-         return;
       try
       {
-         int removed = CreateInstaller().Uninstall();
-         SetStatus($"Uninstalled ({removed} files removed).");
-         MessageBox.Show("The mod was uninstalled. The game's Resolution Scale is unchanged: set it back to 100% in the game's video options if you lowered it.",
-            "Uninstalled", MessageBoxButton.OK, MessageBoxImage.Information);
+         var installer = CreateInstaller();
+         var plan = installer.PlanUninstall();
+         var text = "Remove the mod from the game folder?\n\nThese will be deleted:\n" +
+            string.Join("\n", plan.Files.Concat(plan.Folders.Select(f => f + "\\ (folder)")).Select(f => "  • " + f));
+         if (plan.SetAside.Count + plan.KeepBackup.Count > 0)
+            text += $"\n\nNot from this mod, moved out of the game's way to {Installer.BackupFolderName}:\n" +
+               string.Join("\n", plan.SetAside.Concat(plan.KeepBackup).Distinct().Select(f => "  • " + f));
+         text += "\n\nThe game's video settings are kept.";
+         if (MessageBox.Show(text, "Uninstall", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+         var result = installer.Uninstall();
+         SetStatus($"Uninstalled ({result.Removed} files removed).");
+         text = "The mod was uninstalled: none of its DLLs, add-ons or shaders are left in the game folder.\n\n" +
+            "The game's Resolution Scale is unchanged: set it back to 100% in the game's video options if you lowered it.\n\n" +
+            "If you disabled Easy Anti-Cheat yourself, undo that (or repair the game in the EA app / Steam) before playing online.";
+         if (result.SetAside.Count > 0)
+            text += "\n\nKept, in case you need them (anti-cheat may object to them if you put them back):\n" + string.Join("\n", result.SetAside.Select(f => "  • " + f));
+         MessageBox.Show(text, "Uninstalled", MessageBoxButton.OK, MessageBoxImage.Information);
       }
       catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
       {
