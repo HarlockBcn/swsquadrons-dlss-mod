@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2027-01-01
+
 ### Configurator
 - Uninstall removes everything the mod added to the game folder, so nothing is left for Easy Anti-Cheat to object to: `dxgi.dll`, `nvngx_dlss.dll`, the add-on, the whole `Luma` folder (with the shaders compiled while playing), the logs and ReShade's configuration. Before, it could put the mod's own `dxgi.dll` and `nvngx_dlss.dll` back (when installed over an earlier copy of the mod, it took them for original files), and it removed only the add-on if the install manifest was missing.
 - A `dxgi.dll` or `nvngx_dlss.dll` that isn't the mod's (e.g. your own ReShade) is no longer put back in the game: it's kept in `SWSquadronsDLSS_Backup` as `<name>.original`. Your ReShade configuration and presets are kept.
